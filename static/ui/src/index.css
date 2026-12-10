@@ -25,3 +25,31 @@
   font-style: normal;
   font-display: swap;
 }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Contrast, calculated: text 14.8:1 on bg, muted 6.7:1, accent 6.3:1, danger 5.9:1,
+   success 6.1:1, attention 7.4:1, field line 3.3:1, white on accent 7.0:1. */
+:root {
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-sunk: #e6eaef;
+  --text: #14212e;
+  --text-muted: #4a5767;
+  --line: #7a8796;
+  --line-soft: #d6dce3;
+  --accent: #1c5a9e;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --success: #1a6943;
+  --attention: #5b3d98;
+  --radius-sm: 4px;
+  --radius: 6px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
