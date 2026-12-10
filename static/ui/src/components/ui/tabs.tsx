@@ -23,3 +23,36 @@ export function TabsTrigger({ className, ...props }: TabsPrimitive.TabsTriggerPr
   );
 }
 
+export function TabsContent({ className, ...props }: TabsPrimitive.TabsContentProps) {
+  return <TabsPrimitive.Content className={cn("pt-4 focus-visible:outline-none", className)} {...props} />;
+}
+
+export function Count({ value }: { value: number }) {
+  return <span className={cn("min-w-6 rounded-md px-1.5 text-center text-xs tabular-nums", value ? "bg-ink text-card" : "bg-secondary text-muted-foreground")}>{value}</span>;
+}
+
+// A single choice between lists, such as the review queues.
+export function Tabs({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string; count?: number }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TabsRoot value={value} onValueChange={onChange}>
+      <TabsList aria-label={label}>
+        {options.map((option) => (
+          <TabsTrigger key={option.value} value={option.value}>
+            {option.label}
+            {option.count === undefined ? null : <Count value={option.count} />}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </TabsRoot>
+  );
+}
