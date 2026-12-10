@@ -23,3 +23,10 @@ export function Pagination({ page, pages, onPage }: { page: number; pages: numbe
       </Button>
       <p className="text-sm tabular-nums text-muted-foreground">
         {page} of {pages}
+      </p>
+      <Button variant="secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+        Next
+      </Button>
+    </div>
+  );
+}
