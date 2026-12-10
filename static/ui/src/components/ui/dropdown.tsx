@@ -78,3 +78,28 @@ export function Dropdown({
           </span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
         </button>
+        {open && !inactive ? (
+          <ul
+            role="listbox"
+            aria-labelledby={label ? labelId : undefined}
+            className="absolute left-0 top-full z-30 mt-1 max-h-60 w-full overflow-y-auto overscroll-contain rounded-md border border-input bg-card py-1 shadow-none"
+          >
+            {isEmpty ? (
+              <li className="px-3 py-2 text-muted-foreground" role="presentation">
+                {EMPTY_LABEL}
+              </li>
+            ) : (
+              options.map((option) => {
+                const active = option.value === value;
+                return (
+                  <li key={option.value || option.label} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      className={cn("flex h-11 w-full items-center px-3 text-left hover:bg-accent", active && "bg-secondary")}
+                      onClick={() => {
+                        onChange(option.value);
+                        setOpen(false);
+                      }}
+                    >
