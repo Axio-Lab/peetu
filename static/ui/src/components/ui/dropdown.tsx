@@ -23,3 +23,33 @@ export function Dropdown({
   value,
   options,
   onChange,
+  label,
+  hint,
+  placeholder = "Choose",
+  loading = false,
+  disabled,
+  className,
+}: DropdownProps) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const labelId = useId();
+  const isEmpty = options.length === 0;
+  const selected = options.find((option) => option.value === value);
+  const shown = selected?.label ?? (isEmpty && !loading ? EMPTY_LABEL : placeholder);
+  const inactive = disabled || loading;
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
