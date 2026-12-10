@@ -1,0 +1,15 @@
+{
+  "name": "peetu",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix static/ui",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@forge/api": "^6.1.0",
+    "@forge/kvs": "^1.2.0",
+    "@forge/llm": "^1.1.1",
+    "@forge/resolver": "^1.7.0",
+    "@forge/teamwork-graph": "^5.4.2"
+  }
+}
