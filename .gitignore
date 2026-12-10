@@ -1,0 +1,7 @@
+node_modules/
+static/ui/dist/
+.idea/
+.env
+.forge/
+.DS_Store
+video/overlays/
