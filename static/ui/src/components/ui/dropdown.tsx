@@ -103,3 +103,19 @@ export function Dropdown({
                         setOpen(false);
                       }}
                     >
+                      <span className="flex min-w-0 items-center gap-2">
+                        {option.icon}
+                        <span className="truncate">{option.label}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        ) : null}
+      </div>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
