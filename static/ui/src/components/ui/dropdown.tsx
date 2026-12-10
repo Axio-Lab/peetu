@@ -53,3 +53,28 @@ export function Dropdown({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  return (
+    <div ref={rootRef} className={cn("flex w-full flex-col gap-1 text-sm", className)}>
+      {label ? (
+        <span id={labelId} className="font-medium">
+          {label}
+        </span>
+      ) : null}
+      <div className="relative">
+        <button
+          type="button"
+          disabled={inactive}
+          className="flex h-11 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 text-left disabled:opacity-50"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-labelledby={label ? labelId : undefined}
+          aria-label={label ? undefined : shown}
+          onClick={() => setOpen((current) => !current)}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {loading ? <Spinner /> : selected?.icon}
+            <span className={cn("truncate", !selected && "text-muted-foreground")}>{loading && !selected ? "Loading" : shown}</span>
+          </span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
+        </button>
