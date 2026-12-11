@@ -81,3 +81,25 @@ export function MultiTabs({
         value={values}
         onValueChange={(next) => {
           const changed = next.find((entry) => !values.includes(entry)) || values.find((entry) => !next.includes(entry));
+          if (changed) onToggle(changed);
+        }}
+        className="flex flex-wrap gap-2"
+      >
+        {options.map((option) => (
+          <ToggleGroup.Item
+            key={option.value}
+            value={option.value}
+            className={cn(
+              "inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              "border-input bg-card text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-secondary",
+              "data-[state=on]:border-ink data-[state=on]:bg-secondary data-[state=on]:text-foreground",
+            )}
+          >
+            {values.includes(option.value) ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
+            {option.label}
+          </ToggleGroup.Item>
+        ))}
+      </ToggleGroup.Root>
+    </div>
+  );
+}
