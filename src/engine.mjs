@@ -307,3 +307,31 @@ function sourceComment(evidence) {
   for (const gap of evidence.unavailable || []) lines.push(`- Not read: ${gap.product}. ${gap.reason}`);
   return lines.length ? ["Sources:", ...lines].join("\n") : "";
 }
+
+function withSources(text, evidence) {
+  const sources = sourceComment(evidence);
+  return sources ? `${text}\n\n${sources}` : text;
+}
+
+function replyComment(text, evidence) {
+  return withSources(`Draft reply. Not sent to the client.\n\n${text}`, evidence);
+}
+
+function clientFor(request, items) {
+  const linked = new Set(request.linkedKeys || []);
+  const byLink = items.find((item) => linked.has(item.key));
+  if (byLink) return byLink;
+  const text = `${request.summary} ${request.description || ""}`.toLowerCase();
+  const matches = items.filter((item) => item.client && text.includes(item.client.toLowerCase()));
+  return matches.find((item) => item.kind === "package") || matches[0] || null;
+}
+
+// Which open work a new client request belongs to. Issued work is finished, so it is left alone.
+function requestTarget(request, items) {
+  return clientFor(request, items.filter((item) => item.status !== "issued"));
+}
+
+function requestNotice(request, item) {
+  const blocks = item.kind === "package" ? " The package cannot be issued until the request is closed." : "";
+  return `${request.key} came in from ${item.client}: "${request.summary}". Peetu linked it here and drafted a reply as an internal note on the request.${blocks}`;
+}
