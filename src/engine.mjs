@@ -369,3 +369,29 @@ function changesFromJira(issue, item) {
   }
   return events;
 }
+
+function pursuitFromIdea(idea) {
+  const labels = ["peetu", "kind-pursuit"];
+  const slug = (value) => String(value).trim().toLowerCase().replace(/\s+/g, "-");
+  if (idea.sector) labels.push(`sector-${slug(idea.sector)}`);
+  if (idea.region) labels.push(`region-${slug(idea.region)}`);
+  if (idea.value) labels.push(`value-${idea.value}`);
+  if (idea.deadline) labels.push(`deadline-${idea.deadline}`);
+  return { summary: idea.summary, labels, description: idea.description };
+}
+
+// A draft made from inputs that have since changed must not be approved or issued.
+function assertCurrent(item) {
+  const same = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.stringify(Object.entries(b || {}).sort());
+  const { calculation, diagram } = item?.drafts || {};
+  if (calculation?.calculation && (calculation.calculation.method !== item.method || !same(calculation.calculation.inputs, item.inputs))) {
+    throw new Error("The inputs changed after the calculation. Run the calculation again.");
+  }
+  if (diagram?.diagram && !same(diagram.diagram.inputs, item.components)) {
+    throw new Error("The components changed after the diagram. Draft the diagram again.");
+  }
+}
+
+function assertPerson(actorId) {
+  if (!actorId || actorId === PEETU_ID) throw new Error("Peetu does not approve its own work.");
+}
