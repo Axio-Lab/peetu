@@ -160,3 +160,23 @@ export function Shell() {
               {store.work?.unavailable.map((gap) => (
                 <p key={gap.product} className="text-sm text-destructive">
                   {gap.product} was not read. {gap.reason}
+                </p>
+              ))}
+            </header>
+            {store.status === "loading" ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Spinner /> Opening Peetu.
+              </p>
+            ) : store.status === "failed" ? (
+              <p className="text-sm text-destructive">{store.failure}</p>
+            ) : store.work || pathname === "/settings" ? (
+              <Outlet />
+            ) : (
+              <p className="text-sm">{store.pending === "loadProject" ? "Reading the project." : "Choose a project to read its work labelled peetu."}</p>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
