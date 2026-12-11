@@ -110,3 +110,28 @@ export function Shell() {
               {link.to === "/review" && waiting > 0 ? (
                 collapsed ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-warning" aria-label={`${waiting} waiting`} /> : <span className="rounded-md bg-warning px-1.5 text-xs tabular-nums text-card" aria-label={`${waiting} waiting for review`}>{waiting}</span>
               ) : null}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="flex flex-col gap-1">
+          <NavLink
+            to="/settings"
+            title="Settings"
+            className={({ isActive }) =>
+              cn(
+                "inline-flex h-11 items-center gap-2 rounded-md text-sm",
+                collapsed ? "justify-center px-0" : "px-3",
+                isActive ? "bg-card font-medium text-foreground" : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
+              )
+            }
+          >
+            <Settings className="h-4 w-4 shrink-0" aria-hidden />
+            <span className={collapsed ? "sr-only" : undefined}>Settings</span>
+          </NavLink>
+          <button
+            type="button"
+            title="Sign out"
+            className={cn(
+              "inline-flex h-11 items-center gap-2 rounded-md text-sm text-destructive hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              collapsed ? "justify-center px-0" : "px-3",
+            )}
