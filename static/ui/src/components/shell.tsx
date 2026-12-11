@@ -135,3 +135,28 @@ export function Shell() {
               "inline-flex h-11 items-center gap-2 rounded-md text-sm text-destructive hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               collapsed ? "justify-center px-0" : "px-3",
             )}
+            onClick={() => void leave()}
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden />
+            <span className={collapsed ? "sr-only" : undefined}>Sign out</span>
+          </button>
+        </div>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main ref={main} className="min-w-0 flex-1 overflow-auto px-4 pb-16 pt-4 sm:px-8">
+          <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-8">
+            <header className="flex flex-col gap-3">
+              <Dropdown
+                className="w-full max-w-sm"
+                label="Project"
+                value={store.projectKey}
+                loading={store.status === "loading" || store.pending === "loadProject"}
+                placeholder="Choose a project"
+                options={store.projects.filter((project) => project.type === "software" || project.type === "business").map((project) => ({ value: project.key, label: `${project.name} (${project.key})` }))}
+                onChange={(key) => {
+                  if (key) void store.loadProject(key);
+                }}
+              />
+              {store.work?.unavailable.map((gap) => (
+                <p key={gap.product} className="text-sm text-destructive">
+                  {gap.product} was not read. {gap.reason}
