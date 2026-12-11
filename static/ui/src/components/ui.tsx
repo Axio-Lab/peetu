@@ -23,3 +23,33 @@ export function Button({
         variant === "default" && "bg-primary text-primary-foreground hover:bg-[#164a83]",
         variant === "secondary" && "border border-input bg-card text-foreground hover:bg-accent",
         variant === "ghost" && "hover:bg-accent",
+        variant === "destructive" && "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        className,
+      )}
+      {...props}
+    >
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+      {children}
+    </button>
+  );
+}
+
+export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn("rounded-lg bg-card text-card-foreground", className)} {...props} />;
+}
+
+export function Badge({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "success" | "warning" | "danger" }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs",
+        tone === "neutral" && "border-border text-foreground",
+        tone === "success" && "border-success text-success",
+        tone === "warning" && "border-warning text-warning",
+        tone === "danger" && "border-destructive text-destructive",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
