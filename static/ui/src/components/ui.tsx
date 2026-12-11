@@ -53,3 +53,21 @@ export function Badge({ children, tone = "neutral" }: { children: string; tone?:
     </span>
   );
 }
+
+export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+  return (
+    <label className="flex flex-col gap-1 text-sm">
+      <span className="font-medium">{label}</span>
+      {children}
+      {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+    </label>
+  );
+}
+
+export const controlClass =
+  "h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
+// A work item key, set in the mono face so keys and figures line up like a drawing register.
+export function Key({ children }: { children: string }) {
+  return <span className="font-mono text-[0.92em] text-muted-foreground">{children}</span>;
+}
