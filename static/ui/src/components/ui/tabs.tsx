@@ -56,3 +56,28 @@ export function Tabs({
     </TabsRoot>
   );
 }
+
+// Several choices at once, such as the sectors the firm bids for.
+export function MultiTabs({
+  label,
+  values,
+  options,
+  onToggle,
+}: {
+  label: string;
+  values: string[];
+  options: { value: string; label: string }[];
+  onToggle: (value: string) => void;
+}) {
+  const id = `${label.toLowerCase().replace(/\W+/g, "-")}-choices`;
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium" id={id}>
+        {label}
+      </span>
+      <ToggleGroup.Root
+        type="multiple"
+        aria-labelledby={id}
+        value={values}
+        onValueChange={(next) => {
+          const changed = next.find((entry) => !values.includes(entry)) || values.find((entry) => !next.includes(entry));
