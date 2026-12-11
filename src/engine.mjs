@@ -273,3 +273,37 @@ function calculationComment(calculation) {
     .join(", ");
   return [`Method: ${calculation.methodName}`, `Inputs: ${inputs}`, "Steps:", ...calculation.steps.map((step) => `- ${step}`), `Result: ${calculation.result} ${calculation.unit}`].join("\n");
 }
+
+function inputConflicts(item, pages) {
+  const conflicts = [];
+  for (const page of pages || []) {
+    for (const [key, label] of INPUT_LABELS) {
+      const used = item.inputs?.[key];
+      if (used === undefined) continue;
+      const match = String(page.text || "").match(new RegExp(`^${label}\\b[^\\d\\n]*(\\d[\\d,]*(?:\\.\\d+)?)`, "im"));
+      if (!match) continue;
+      const written = Number(match[1].replace(/,/g, ""));
+      if (Number.isFinite(written) && written !== used) conflicts.push({ input: label, used, written, page: page.title });
+    }
+  }
+  return conflicts;
+}
+
+function conflictComment(conflicts) {
+  return ["Check before approving:", ...conflicts.map((row) => `- ${row.input} is ${row.used} on the work item and ${row.written} in "${row.page}".`)].join("\n");
+}
+
+function sourceComment(evidence) {
+  if (!evidence) return "";
+  const lines = [];
+  for (const page of evidence.pages || []) lines.push(`- Confluence: ${page.title}${page.url ? ` ${page.url}` : ""}`);
+  for (const request of evidence.requests || []) lines.push(`- Client request: ${request.key} ${request.summary}`);
+  for (const idea of evidence.ideas || []) lines.push(`- Discovery idea: ${idea.key} ${idea.summary}`);
+  for (const system of evidence.systems || []) lines.push(`- Assets: ${system.key ? `${system.key} ` : ""}${system.name}${/^https?:/.test(system.url || "") ? ` ${system.url}` : ""}`);
+  const shown = new Set((evidence.requests || []).map((request) => request.key));
+  for (const entry of evidence.graph?.linked || []) if (!shown.has(entry.key)) lines.push(`- Linked work: ${entry.key} ${entry.summary}${entry.status ? ` (${entry.status})` : ""}`);
+  for (const goal of evidence.graph?.goals || []) lines.push(`- Goal: ${goal.name}${/^https?:/.test(goal.url || "") ? ` ${goal.url}` : ""}`);
+  for (const person of evidence.graph?.people || []) lines.push(`- Teamwork Graph: ${person.name} ${person.owns.length ? "owns" : "worked on"} ${person.pages.map((title) => `"${title}"`).join(" and ")}`);
+  for (const gap of evidence.unavailable || []) lines.push(`- Not read: ${gap.product}. ${gap.reason}`);
+  return lines.length ? ["Sources:", ...lines].join("\n") : "";
+}
