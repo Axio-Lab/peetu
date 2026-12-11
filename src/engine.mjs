@@ -140,3 +140,28 @@ function assessBid(tender, criteria, today) {
   const reason = decision === "go" ? "Every check passed." : failed.map((check) => check.item).join(", ") + (failed.length === 1 ? " did not pass." : " did not pass.");
   return { decision, checks, reason, client: tender.client, scope: tender.scope };
 }
+
+function bidComment(bid) {
+  const lines = [`Decision: ${bid.decision}.`, bid.reason, "", "Checklist:"];
+  for (const check of bid.checks) lines.push(`- ${check.item}: ${check.met ? "met" : "not met"}${check.detail ? ` (${check.detail})` : ""}`);
+  return lines.join("\n");
+}
+
+function prepareBrief(account, evidence) {
+  const items = account.items || [];
+  const listed = new Set((account.items || []).map((item) => String(item.summary).split(" ")[0]));
+  const requests = (evidence?.requests || []).filter((request) => !listed.has(request.key)).map((request) => `${request.key} ${request.summary} (client request, ${request.status})`);
+  return {
+    account: account.name,
+    status: account.status,
+    openItems: [...items.filter((item) => item.open).map((item) => item.summary), ...requests],
+    raise: account.raise || [],
+    pages: [...new Set([...(account.pages || []).map((page) => page.title), ...(evidence?.pages || []).map((page) => page.title)])],
+    systems: (evidence?.systems || []).map((system) => system.name),
+  };
+}
+
+// Pages and assets that the Sources list already links are not listed a second time.
+function briefComment(brief, evidence) {
+  const linked = new Set((evidence?.pages || []).map((page) => page.title));
+  const pages = (brief.pages || []).filter((page) => !linked.has(page));
