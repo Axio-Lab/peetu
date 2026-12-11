@@ -107,3 +107,36 @@ function listedReasons(item, criteria, today) {
   else hits.push(`deadline ${item.deadline}`);
   return { listed: misses.length === 0, why: misses.length ? misses.join("; ") : hits.join(", ") };
 }
+
+function screen(opportunities, criteria, today) {
+  const day = todayIso(today);
+  return (opportunities || []).map((item) => {
+    const verdict = listedReasons(item, criteria, day);
+    return { ...item, listed: verdict.listed, why: verdict.why };
+  });
+}
+
+function screenComment(item) {
+  const verdict = item.listed ? `Shortlisted. ${item.why}.` : `Not shortlisted. ${item.why}.`;
+  const lines = [`Client: ${item.client}`, `Scope: ${item.scope}`, `Deadline: ${item.deadline || "none"}`, verdict];
+  if (item.agent) lines.push(item.agent);
+  return lines.join("\n");
+}
+
+function assessBid(tender, criteria, today) {
+  const day = todayIso(today);
+  const checks = [
+    { item: "Sector", met: criteria.sectors.includes(tender.sector), detail: tender.sector || "missing" },
+    { item: "Region", met: criteria.regions.includes(tender.region), detail: tender.region || "missing" },
+    { item: "Value", met: inRange(tender.value, criteria), detail: money(tender.value, tender.currency) },
+    { item: "Deadline", met: Boolean(tender.deadline) && tender.deadline >= day, detail: tender.deadline || "missing" },
+    { item: "Classification", met: !tender.classified, detail: tender.classified ? "classified work is outside Peetu" : "unclassified" },
+  ];
+  for (const requirement of tender.requirements || []) {
+    checks.push({ item: requirement.item, met: Boolean(requirement.met), detail: requirement.detail || "" });
+  }
+  const failed = checks.filter((check) => !check.met);
+  const decision = failed.length ? "no-go" : "go";
+  const reason = decision === "go" ? "Every check passed." : failed.map((check) => check.item).join(", ") + (failed.length === 1 ? " did not pass." : " did not pass.");
+  return { decision, checks, reason, client: tender.client, scope: tender.scope };
+}
