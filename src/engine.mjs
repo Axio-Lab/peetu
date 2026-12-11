@@ -190,3 +190,28 @@ function monitorAccounts(events, since) {
     .map((event) => ({ kind: event.kind, text: event.text, at: event.at, account: event.account, key: event.key || "" }));
 }
 
+function monitorComment(changes) {
+  if (!changes.length) return "Nothing changed on the accounts Peetu is watching.";
+  return changes.map((change) => `${change.at.slice(0, 10)} · ${change.kind} · ${change.account}: ${change.text}`).join("\n");
+}
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]);
+}
+
+function wrapLabel(label, width = 18, rows = 3) {
+  const lines = [""];
+  for (const word of String(label).split(/\s+/)) {
+    const last = lines.length - 1;
+    if (!lines[last]) lines[last] = word;
+    else if (`${lines[last]} ${word}`.length <= width) lines[last] = `${lines[last]} ${word}`;
+    else lines.push(word);
+  }
+  const kept = lines.slice(0, rows).map((line) => (line.length > width ? `${line.slice(0, width - 1)}…` : line));
+  if (lines.length > rows) kept[rows - 1] = `${kept[rows - 1].slice(0, width - 1)}…`;
+  return kept;
+}
+
+function draftDiagram(pkg) {
+  const nodes = Array.isArray(pkg.components) ? pkg.components.filter(Boolean) : [];
+  if (!nodes.length) throw new Error("This package has no components to draw.");
