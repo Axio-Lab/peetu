@@ -23,3 +23,29 @@ const METHODS = {
         ],
         extras: { demandKw },
       };
+    },
+  },
+  "pump-power": {
+    name: "Pump power",
+    unit: "kW",
+    run(inputs) {
+      const flow = requiredNumber(inputs.flowM3s, "flow");
+      const head = requiredNumber(inputs.headM, "head");
+      const efficiency = requiredNumber(inputs.efficiency, "efficiency");
+      if (flow <= 0) throw new Error("Flow must be positive.");
+      if (head <= 0) throw new Error("Head must be positive.");
+      if (efficiency <= 0 || efficiency > 1) throw new Error("Efficiency must be between 0 and 1.");
+      const hydraulicKw = round(flow * head * 9.81);
+      const shaftKw = round(hydraulicKw / efficiency);
+      return {
+        result: shaftKw,
+        unit: "kW",
+        steps: [
+          `Hydraulic power = ${flow} m³/s × ${head} m × 9.81 = ${hydraulicKw} kW.`,
+          `Shaft power = ${hydraulicKw} / ${efficiency} = ${shaftKw} kW.`,
+        ],
+        extras: { hydraulicKw },
+      };
+    },
+  },
+};
