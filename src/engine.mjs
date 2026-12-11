@@ -77,3 +77,33 @@ function round(value, digits = 2) {
   const factor = 10 ** digits;
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
+
+function requiredNumber(value, label) {
+  const number = typeof value === "number" ? value : Number(String(value ?? "").trim());
+  if (!Number.isFinite(number)) throw new Error(`Enter the ${label}.`);
+  return number;
+}
+
+function todayIso(today) {
+  if (today) return String(today).slice(0, 10);
+  return new Date().toISOString().slice(0, 10);
+}
+
+function inRange(value, criteria) {
+  return Number(value) >= Number(criteria.minValue) && Number(value) <= Number(criteria.maxValue);
+}
+
+function listedReasons(item, criteria, today) {
+  const hits = [];
+  const misses = [];
+  if (item.classified) misses.push("classified work is outside Peetu");
+  if (!criteria.sectors.includes(item.sector)) misses.push(`${item.sector || "unknown"} is outside the firm's sectors`);
+  else hits.push(item.sector);
+  if (!criteria.regions.includes(item.region)) misses.push(`${item.region || "unknown"} is outside the firm's regions`);
+  else hits.push(item.region);
+  if (!inRange(item.value, criteria)) misses.push("the value is outside the firm's range");
+  else hits.push(money(item.value, item.currency));
+  if (!item.deadline || item.deadline < today) misses.push("the deadline has passed");
+  else hits.push(`deadline ${item.deadline}`);
+  return { listed: misses.length === 0, why: misses.length ? misses.join("; ") : hits.join(", ") };
+}
