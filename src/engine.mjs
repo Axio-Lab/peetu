@@ -335,3 +335,37 @@ function requestNotice(request, item) {
   const blocks = item.kind === "package" ? " The package cannot be issued until the request is closed." : "";
   return `${request.key} came in from ${item.client}: "${request.summary}". Peetu linked it here and drafted a reply as an internal note on the request.${blocks}`;
 }
+
+// What a changed Confluence page means for one package.
+function pageReaction(item, page) {
+  if (item.kind !== "package" || item.status === "issued") return null;
+  const named = `${page.title}\n${page.text}`.toLowerCase().includes(String(item.client || "").toLowerCase()) || (item.description || "").includes(page.title);
+  if (!item.client || !named) return null;
+  const conflicts = inputConflicts(item, [page]);
+  const signature = conflicts.map((row) => `${row.input}=${row.written}`).sort().join(";");
+  const sendBack = conflicts.length > 0 && (item.status === "in-review" || item.status === "approved");
+  const lines = conflicts.length
+    ? [`"${page.title}" changed and no longer agrees with this work item:`, ...conflicts.map((row) => `- ${row.input} is ${row.used} here and ${row.written} in the page.`)]
+    : [`"${page.title}" changed. The inputs on this work item agree with it again.`];
+  if (sendBack) lines.push("", "Peetu sent the package back, because the approval was given on different inputs. Fix the work item or the page, then run the calculation again.");
+  if (page.url) lines.push("", page.url);
+  return { conflicts, signature, sendBack, comment: lines.join("\n") };
+}
+
+function changesFromJira(issue, item) {
+  const events = [];
+  const add = (kind, at, text) => events.push({ id: `${issue.key}-${at}-${events.length}`, key: issue.key, account: item.client, kind, at: new Date(at).toISOString(), text });
+  if (issue.created) add(item.kind === "package" ? "package" : "tender", issue.created, `${issue.key} ${issue.summary} was added.`);
+  for (const history of issue.changelog || []) {
+    for (const change of history.items || []) {
+      if (change.field === "status") add("status", history.created, `${issue.key} moved from ${change.fromString} to ${change.toString}.`);
+      if (change.field === "labels") {
+        const find = (text) => String(text || "").split(/\s+/).find((label) => label.startsWith("deadline-"))?.slice(9) || "";
+        const before = find(change.fromString);
+        const after = find(change.toString);
+        if (before !== after && after) add("deadline", history.created, before ? `${issue.key} deadline moved from ${before} to ${after}.` : `${issue.key} deadline set to ${after}.`);
+      }
+    }
+  }
+  return events;
+}
