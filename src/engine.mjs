@@ -49,3 +49,31 @@ const METHODS = {
     },
   },
 };
+
+const DEFAULT_CRITERIA = {
+  sectors: ["airport", "railway", "energy"],
+  regions: ["EU", "UK", "Middle East"],
+  minValue: 5000000,
+  maxValue: 80000000,
+};
+
+const INPUT_LABELS = [
+  ["connectedLoadKw", "Connected load kW"],
+  ["diversity", "Diversity"],
+  ["voltage", "Voltage"],
+  ["powerFactor", "Power factor"],
+  ["flowM3s", "Flow"],
+  ["headM", "Head"],
+  ["efficiency", "Efficiency"],
+];
+
+const REGION_FROM_LABEL = {
+  eu: "EU",
+  uk: "UK",
+  "middle-east": "Middle East",
+};
+
+function round(value, digits = 2) {
+  const factor = 10 ** digits;
+  return Math.round((value + Number.EPSILON) * factor) / factor;
+}
