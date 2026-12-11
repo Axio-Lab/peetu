@@ -248,3 +248,28 @@ function draftDiagram(pkg) {
     svg: parts.join(""),
   };
 }
+
+function diagramComment(diagram) {
+  return [`${diagram.kind === "process" ? "Process flow" : "Single-line diagram"}`, "Inputs:", ...diagram.inputs.map((input) => `- ${input}`)].join("\n");
+}
+
+function runCalculation(pkg) {
+  const method = METHODS[pkg.method];
+  if (!method) throw new Error("This package has no calculation method.");
+  const outcome = method.run(pkg.inputs || {});
+  return {
+    method: pkg.method,
+    methodName: method.name,
+    inputs: { ...(pkg.inputs || {}) },
+    steps: outcome.steps,
+    result: outcome.result,
+    unit: outcome.unit,
+  };
+}
+
+function calculationComment(calculation) {
+  const inputs = Object.entries(calculation.inputs)
+    .map(([key, value]) => `${INPUT_LABELS.find(([name]) => name === key)?.[1] || key} ${value}`)
+    .join(", ");
+  return [`Method: ${calculation.methodName}`, `Inputs: ${inputs}`, "Steps:", ...calculation.steps.map((step) => `- ${step}`), `Result: ${calculation.result} ${calculation.unit}`].join("\n");
+}
