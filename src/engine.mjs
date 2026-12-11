@@ -215,3 +215,36 @@ function wrapLabel(label, width = 18, rows = 3) {
 function draftDiagram(pkg) {
   const nodes = Array.isArray(pkg.components) ? pkg.components.filter(Boolean) : [];
   if (!nodes.length) throw new Error("This package has no components to draw.");
+  const boxW = 148;
+  const boxH = 64;
+  const gap = 36;
+  const pad = 28;
+  const width = pad * 2 + nodes.length * boxW + (nodes.length - 1) * gap;
+  const height = 148;
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(pkg.diagramKind || "System diagram")}">`,
+    `<rect width="100%" height="100%" fill="#ffffff"/>`,
+    `<text x="${pad}" y="28" fill="#111111" font-family="Space Grotesk Variable, sans-serif" font-size="14">${escapeXml(pkg.diagramKind === "process" ? "Process flow" : "Single-line diagram")}</text>`,
+  ];
+  nodes.forEach((label, index) => {
+    const x = pad + index * (boxW + gap);
+    const y = 52;
+    if (index < nodes.length - 1) {
+      const x1 = x + boxW;
+      const x2 = x + boxW + gap;
+      parts.push(`<line x1="${x1}" y1="${y + boxH / 2}" x2="${x2}" y2="${y + boxH / 2}" stroke="#111111" stroke-width="1.5"/>`);
+    }
+    parts.push(`<rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="8" fill="#ffffff" stroke="#111111"/>`);
+    const lines = wrapLabel(label);
+    lines.forEach((line, row) => {
+      const textY = y + boxH / 2 + 4 + (row - (lines.length - 1) / 2) * 16;
+      parts.push(`<text x="${x + boxW / 2}" y="${textY}" text-anchor="middle" fill="#111111" font-family="Space Grotesk Variable, sans-serif" font-size="13">${escapeXml(line)}</text>`);
+    });
+  });
+  parts.push("</svg>");
+  return {
+    kind: pkg.diagramKind || "single-line",
+    inputs: nodes,
+    svg: parts.join(""),
+  };
+}
