@@ -60,3 +60,28 @@ export function Shell() {
       toast("Sign out opens Atlassian from the installed app.");
     }
   }
+
+  return (
+    <div className="relative flex h-full min-h-0 w-full overflow-hidden">
+      {collapsed ? null : (
+        <button type="button" className="absolute inset-0 z-30 bg-foreground/20 md:hidden" aria-label="Collapse sidebar" onClick={toggleSidebar} />
+      )}
+      <aside
+        className={cn(
+          "flex h-full shrink-0 flex-col gap-4 bg-secondary py-4",
+          collapsed ? "w-16 px-2" : "absolute inset-y-0 left-0 z-40 w-64 px-3 md:static",
+        )}
+      >
+        <div className={cn("flex gap-3", collapsed ? "flex-col items-center" : "items-start justify-between")}>
+          <div className={cn("flex min-w-0 items-center", collapsed ? "justify-center" : "gap-3")}>
+            <PeetuMark className="h-10 w-10 shrink-0" />
+            {collapsed ? null : <p className="text-lg font-medium">Peetu</p>}
+          </div>
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            onClick={toggleSidebar}
+          >
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" aria-hidden /> : <PanelLeftClose className="h-4 w-4" aria-hidden />}
