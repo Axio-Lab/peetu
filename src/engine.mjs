@@ -165,3 +165,28 @@ function prepareBrief(account, evidence) {
 function briefComment(brief, evidence) {
   const linked = new Set((evidence?.pages || []).map((page) => page.title));
   const pages = (brief.pages || []).filter((page) => !linked.has(page));
+  const lines = [`${brief.account}`, `Status: ${brief.status}`, "", "Open items:"];
+  if (!brief.openItems.length) lines.push("- None.");
+  for (const item of brief.openItems) lines.push(`- ${item}`);
+  lines.push("", "Raise:");
+  if (!brief.raise.length) lines.push("- Nothing additional.");
+  for (const item of brief.raise) lines.push(`- ${item}`);
+  if (pages.length) {
+    lines.push("", "Read:");
+    for (const page of pages) lines.push(`- ${page}`);
+  }
+  if (brief.systems?.length && !evidence?.systems?.length) {
+    lines.push("", "Assets:");
+    for (const system of brief.systems) lines.push(`- ${system}`);
+  }
+  return lines.join("\n");
+}
+
+function monitorAccounts(events, since) {
+  const from = since || "0000-01-01";
+  return (events || [])
+    .filter((event) => event.at > from)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map((event) => ({ kind: event.kind, text: event.text, at: event.at, account: event.account, key: event.key || "" }));
+}
+
