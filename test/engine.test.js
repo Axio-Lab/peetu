@@ -55,3 +55,37 @@ test("bid is a go only when every check passes", () => {
   assert.equal(nogo.decision, "no-go");
   assert.equal(nogo.checks.find((check) => check.item === "Registered local partner").met, false);
 });
+
+test("prep names status, open items, and what to raise", () => {
+  const brief = prepareBrief(firm.accounts[0]);
+  assert.match(brief.status, /18 March/);
+  assert.deepEqual(brief.openItems, ["Baggage power diversity is still the client's figure"]);
+  assert.match(brief.raise[0], /diversity/);
+  assert.deepEqual(brief.pages, ["Harbor terminal systems specification", "Review comments, 2 December"]);
+});
+
+test("monitor returns tenders, decisions, and deadlines after the last check", () => {
+  const changes = monitorAccounts(firm.events, firm.watchedSince);
+  assert.deepEqual(changes.map((change) => change.kind), ["decision", "tender", "deadline"]);
+  assert.equal(monitorAccounts(firm.events, "2026-12-12").length, 0);
+});
+
+test("diagram lists the components it used", () => {
+  const diagram = draftDiagram(firm.packages[0]);
+  assert.equal(diagram.kind, "single-line");
+  assert.deepEqual(diagram.inputs, firm.packages[0].components);
+  assert.match(diagram.svg, /Utility intake/);
+  assert.match(diagram.svg, /Tenant risers/);
+  assert.doesNotMatch(diagram.svg, /<script/i);
+});
+
+test("electrical demand shows the inputs, the steps, and the current", () => {
+  const calculation = runCalculation({
+    method: "electrical-demand",
+    inputs: { connectedLoadKw: 1000, diversity: 0.8, voltage: 400, powerFactor: 0.9 },
+  });
+  assert.equal(calculation.steps[0], "Demand = 1000 kW × 0.8 = 800 kW.");
+  const expected = Math.round(((800 * 1000) / (Math.sqrt(3) * 400 * 0.9) + Number.EPSILON) * 100) / 100;
+  assert.equal(calculation.result, expected);
+  assert.equal(calculation.unit, "A");
+});
