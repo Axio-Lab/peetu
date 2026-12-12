@@ -23,3 +23,19 @@ async function writeReview(issueKey, item) {
   await kvs.set(`peetu-review:${issueKey}`, record);
 }
 
+function withReview(item, review) {
+  if (!review) return item;
+  const kept = Object.fromEntries(REVIEW_FIELDS.filter((field) => review[field] !== undefined).map((field) => [field, review[field]]));
+  return { ...item, ...kept };
+}
+
+async function readWorkspace(projectKey) {
+  return (await kvs.get(`peetu-workspace:${projectKey}`)) || {};
+}
+
+async function writeWorkspace(projectKey, workspace) {
+  await kvs.set(`peetu-workspace:${projectKey}`, workspace);
+  return workspace;
+}
+
+module.exports = { readReview, readReviews, writeReview, withReview, readWorkspace, writeWorkspace };
