@@ -23,3 +23,35 @@ const day = "2026-12-14";
 
 test("screener shortlists the firm's sectors and names the client, scope, deadline, and why", () => {
   const rows = screen(firm.opportunities, firm.criteria, day);
+  const listed = rows.filter((row) => row.listed).map((row) => row.key);
+  assert.deepEqual(listed, ["TEN-14", "TEN-15"]);
+  const harbor = rows.find((row) => row.key === "TEN-14");
+  const comment = screenComment(harbor);
+  assert.match(comment, /City of Harbor/);
+  assert.match(comment, /Terminal systems package/);
+  assert.match(comment, /2027-02-12/);
+  assert.match(comment, /airport/);
+  const fitout = rows.find((row) => row.key === "TEN-16");
+  assert.equal(fitout.listed, false);
+  assert.match(fitout.why, /commercial/);
+  assert.match(fitout.why, /value/);
+  const classified = rows.find((row) => row.key === "TEN-18");
+  assert.match(classified.why, /classified/);
+});
+
+test("a wider value range can shortlist the substation", () => {
+  const wider = { ...firm.criteria, maxValue: 100000000 };
+  const rows = screen(firm.opportunities, wider, day);
+  assert.equal(rows.find((row) => row.key === "TEN-17").listed, true);
+});
+
+test("bid is a go only when every check passes", () => {
+  const harbor = firm.opportunities.find((item) => item.key === "TEN-14");
+  const go = assessBid(harbor, firm.criteria, day);
+  assert.equal(go.decision, "go");
+  assert.match(bidComment(go), /Decision: go/);
+  const gulf = firm.opportunities.find((item) => item.key === "TEN-17");
+  const nogo = assessBid(gulf, firm.criteria, day);
+  assert.equal(nogo.decision, "no-go");
+  assert.equal(nogo.checks.find((check) => check.item === "Registered local partner").met, false);
+});
