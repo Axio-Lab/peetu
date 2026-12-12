@@ -609,3 +609,28 @@ function accountFromText(text, item) {
     pages: fieldValues(text, "Page").map((title) => ({ title })),
   };
 }
+
+function fieldValues(description, label) {
+  return [...String(description || "").matchAll(new RegExp(`^${label}:[ \\t]*(.+)$`, "gim"))].map((match) => match[1].trim()).filter(Boolean);
+}
+
+function fieldValue(description, label) {
+  return fieldValues(description, label)[0] || "";
+}
+
+function amount(text) {
+  const match = String(text || "").replace(/[, ]/g, "").match(/(\d+(?:\.\d+)?)(m|million|bn|billion)?/i);
+  if (!match) return 0;
+  const unit = (match[2] || "").toLowerCase();
+  return Math.round(Number(match[1]) * (unit.startsWith("b") ? 1e9 : unit ? 1e6 : 1));
+}
+
+function requirementsFrom(description) {
+  return fieldValues(description, "Requirement").map((line) => {
+    const [item, state, ...detail] = line.split("|").map((part) => part.trim());
+    const met = /^(met|yes)$/i.test(state || "");
+    return { item, met, detail: detail.join(" ") || (state ? "" : "no evidence recorded") };
+  });
+}
+
+function parseWorkItem(issue) {
