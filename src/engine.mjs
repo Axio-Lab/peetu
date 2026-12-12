@@ -659,3 +659,28 @@ function parseWorkItem(issue) {
     classified: labels.includes("classified") || /^yes$/i.test(fieldValue(description, "Classified")),
     requirements: requirementsFrom(description),
     method: fieldValue(description, "Method"),
+    inputs,
+    components: fieldValue(description, "Components").split("|").map((part) => part.trim()).filter(Boolean),
+    diagramKind: fieldValue(description, "Diagram") || "single-line",
+    systems: fieldValue(description, "Systems").split("|").map((part) => part.trim()).filter(Boolean),
+    summary: issue.summary || issue.key,
+    description,
+    linked: issue.linked || [],
+    status: "draft",
+    draft: null,
+  };
+}
+
+export {
+  requestTarget,
+  requestNotice,
+  pageReaction,
+  linkedRequests,
+  DEFAULT_CRITERIA,
+  inputConflicts,
+  sourceComment,
+  clientFor,
+  changesFromJira,
+  pursuitFromIdea,
+  PEETU_ID,
+  METHODS,
