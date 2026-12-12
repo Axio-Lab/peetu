@@ -581,3 +581,31 @@ function money(value, currency = "EUR") {
     return `${amount} ${currency}`;
   }
 }
+
+function eventsFromText(text, account) {
+  const events = [];
+  const pattern = /^Event:\s*(deadline|tender|decision)\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)$/gim;
+  let match;
+  while ((match = pattern.exec(String(text || "")))) {
+    events.push({
+      id: `${account || "account"}-${match[2]}-${events.length}`,
+      account: account || "Account",
+      kind: match[1].toLowerCase(),
+      at: match[2],
+      text: match[3].trim(),
+    });
+  }
+  return events;
+}
+
+function accountFromText(text, item) {
+  const open = fieldValues(text, "Open").map((summary) => ({ summary, open: true }));
+  const linked = (item.linked || []).filter((entry) => !entry.done).map((entry) => ({ summary: `${entry.key} ${entry.summary} (${entry.status})`, open: true }));
+  return {
+    name: item.client,
+    status: fieldValue(text, "Status") || item.summary || item.scope || "",
+    items: [...open, ...linked],
+    raise: fieldValues(text, "Raise"),
+    pages: fieldValues(text, "Page").map((title) => ({ title })),
+  };
+}
