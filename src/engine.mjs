@@ -634,3 +634,28 @@ function requirementsFrom(description) {
 }
 
 function parseWorkItem(issue) {
+  const labels = issue.labels || [];
+  const description = issue.description || "";
+  const labelled = (prefix) => labels.find((label) => label.startsWith(`${prefix}-`))?.slice(prefix.length + 1) || "";
+  const region = labelled("region") || fieldValue(description, "Region");
+  const regionKey = region.toLowerCase().replace(/\s+/g, "-");
+  const inputs = {};
+  for (const [key, label] of INPUT_LABELS) {
+    const raw = fieldValue(description, label);
+    if (raw && Number.isFinite(Number(raw))) inputs[key] = Number(raw);
+  }
+  return {
+    id: issue.key,
+    key: issue.key,
+    issueId: issue.issueId || "",
+    kind: labelled("kind") || "pursuit",
+    client: fieldValue(description, "Client") || issue.summary || issue.key,
+    scope: fieldValue(description, "Scope") || issue.summary || "",
+    sector: (labelled("sector") || fieldValue(description, "Sector")).toLowerCase(),
+    region: REGION_FROM_LABEL[regionKey] || region,
+    value: Number(labelled("value")) || amount(fieldValue(description, "Value")),
+    currency: fieldValue(description, "Currency") || "EUR",
+    deadline: labelled("deadline") || fieldValue(description, "Deadline"),
+    classified: labels.includes("classified") || /^yes$/i.test(fieldValue(description, "Classified")),
+    requirements: requirementsFrom(description),
+    method: fieldValue(description, "Method"),
