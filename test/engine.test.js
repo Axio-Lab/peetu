@@ -89,3 +89,28 @@ test("electrical demand shows the inputs, the steps, and the current", () => {
   assert.equal(calculation.result, expected);
   assert.equal(calculation.unit, "A");
 });
+
+test("pump power uses flow, head, and efficiency", () => {
+  const calculation = runCalculation({ method: "pump-power", inputs: { flowM3s: 0.05, headM: 25, efficiency: 0.75 } });
+  const hydraulic = Math.round((0.05 * 25 * 9.81 + Number.EPSILON) * 100) / 100;
+  assert.equal(calculation.steps[0].includes(String(hydraulic)), true);
+  assert.equal(calculation.unit, "kW");
+});
+
+test("a package cannot be issued until the assigned engineer approves it", () => {
+  const pkg = { ...firm.packages[0], draft: { kind: "calculation", text: "Result: 1 A" } };
+  assert.throws(() => issuePackage(pkg, "noah"), /only after an engineer approves/);
+  assert.throws(() => submitForReview(pkg, { id: "ada", name: "Ada Okonkwo" }, "peetu"), /does not approve its own work/);
+  const waiting = submitForReview(pkg, { id: "ada", name: "Ada Okonkwo" }, "noah");
+  assert.equal(waiting.status, "in-review");
+  assert.throws(() => decideReview(waiting, "approve", "noah"), /Only the assigned engineer/);
+  assert.throws(() => decideReview(waiting, "approve", "peetu"), /does not approve its own work/);
+  const returned = decideReview(waiting, "return", "ada");
+  assert.equal(returned.status, "returned");
+  assert.throws(() => issuePackage(returned, "noah"), /only after an engineer approves/);
+  const approved = decideReview(waiting, "approve", "ada");
+  assert.throws(() => issuePackage(approved, "peetu"), /does not send the package/);
+  const issued = issuePackage(approved, "noah");
+  assert.equal(issued.status, "issued");
+  assert.equal(issued.issuedBy, "noah");
+});
