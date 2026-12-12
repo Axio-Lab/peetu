@@ -102,3 +102,28 @@ const opportunities = [
     draft: null,
   },
 ];
+
+const packages = [
+  {
+    id: "AIR-214",
+    key: "AIR-214",
+    kind: "package",
+    client: "City of Harbor",
+    scope: "Terminal systems",
+    sector: "airport",
+    method: "electrical-demand",
+    diagramKind: "single-line",
+    components: ["Utility intake", "MV switchboard", "Transformers", "Main LV board", "Tenant risers"],
+    inputs: { connectedLoadKw: 2400, diversity: 0.7, voltage: 400, powerFactor: 0.95 },
+    summary: "Terminal systems package",
+    status: "draft",
+    draft: null,
+    engineer: null,
+  },
+  {
+    id: "RLY-088",
+    key: "RLY-088",
+    kind: "package",
+    client: "National Rail",
+    scope: "Signalling",
+    sector: "railway",
