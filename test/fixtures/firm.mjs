@@ -186,3 +186,13 @@ const accounts = [
     pages: [{ title: "Substation basis of design" }],
   },
 ];
+
+const events = [
+  { id: "e1", account: "City of Harbor", kind: "deadline", text: "Issue date moved to 18 March.", at: "2026-12-09" },
+  { id: "e2", account: "National Rail", kind: "tender", text: "Addendum 2 adds a station-control option.", at: "2026-12-11" },
+  { id: "e3", account: "Gulf Grid", kind: "decision", text: "The client will not score a bid without a local partner.", at: "2026-12-12" },
+];
+
+const firm = { people, criteria, opportunities, packages, accounts, events, watchedSince: "2026-12-01" };
+
+export { firm, people, criteria };
