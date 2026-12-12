@@ -139,3 +139,28 @@ test("the agent's wording cannot turn a no-go into a go", () => {
 
 test("a Jira work item becomes a pursuit from its labels and description", () => {
   const item = parseWorkItem({
+    key: "INFRA-4",
+    summary: "Pier systems",
+    labels: ["peetu", "kind-pursuit", "sector-airport", "region-eu", "value-12000000", "deadline-2027-06-01"],
+    description: "Client: Harbor\nScope: Pier systems\n",
+  });
+  assert.equal(item.kind, "pursuit");
+  assert.equal(item.sector, "airport");
+  assert.equal(item.region, "EU");
+  assert.equal(item.value, 12000000);
+  assert.equal(item.client, "Harbor");
+  const rows = screen([item], firm.criteria, day);
+  assert.equal(rows[0].listed, true);
+});
+
+test("a package description carries the account and the account events", () => {
+  const description = [
+    "Client: City of Harbor",
+    "Scope: Terminal systems",
+    "Status: Terminal systems is in design.",
+    "Open: Baggage power diversity is still the client's figure",
+    "Raise: Confirm the diversity before the single-line is issued.",
+    "Page: Harbor terminal systems specification",
+    "Event: deadline | 2026-12-09 | Issue date moved to 18 March.",
+  ].join("\n");
+  const item = parseWorkItem({ key: "AIR-1", summary: "Terminal", labels: ["peetu", "kind-package"], description });
