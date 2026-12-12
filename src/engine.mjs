@@ -498,3 +498,28 @@ function factsFor(action, gathered) {
   return gathered;
 }
 
+function forModel(action, gathered, evidence) {
+  const facts = factsFor(action, gathered);
+  if (!evidence) return facts;
+  // Who owns the pages goes in only when Teamwork Graph named someone, so an empty list
+  // never invites the model to report that a field is empty.
+  const owners = (evidence.graph?.people || []).map(({ name, pages, owns }) => ({ name, pages, owns }));
+  return {
+    ...facts,
+    evidence: {
+      pages: (evidence.pages || []).map((page) => ({ title: page.title, text: String(page.text || "").slice(0, 5000) })),
+      requests: (evidence.requests || []).map(({ key, summary, status, priority, description }) => ({ key, summary, status, priority, description: String(description || "").slice(0, 1000) })),
+      ideas: (evidence.ideas || []).map(({ key, summary, description }) => ({ key, summary, description: String(description || "").slice(0, 1000) })),
+      systems: (evidence.systems || []).map(({ name, type, details }) => ({ name, type, details: (details || []).map((detail) => `${detail.name}: ${detail.value}`).join("; ") })),
+      linkedWork: (evidence.graph?.linked || []).map(({ key, summary, status, type }) => ({ key, summary, status, type })),
+      goals: (evidence.graph?.goals || []).map(({ name }) => name),
+      ...(owners.length ? { pageOwners: owners } : {}),
+    },
+  };
+}
+
+function run(action, payload, actorId) {
+  if (action === "screen") {
+    const rows = gather(action, payload).rows.map((row) => ({ ...row, agent: agentText(payload.narrative, row.id) }));
+    return { rows, comment: rows.map(screenComment).join("\n\n") };
+  }
