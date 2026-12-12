@@ -448,3 +448,28 @@ function attachDraft(item, draft) {
   if (sources.size) body.push(["Sources:", ...sources].join("\n"));
   return { ...item, drafts, draft: { kind: draft.kind, text: body.join("\n\n"), parts: drafts }, status: "draft" };
 }
+
+function agentText(narrative, id) {
+  if (!narrative) throw new Error("The Rovo agent has not written this draft.");
+  if (id && narrative.byId) {
+    const text = String(narrative.byId[id] || "").trim();
+    if (!text) throw new Error("The Rovo agent has not written this draft.");
+    return text;
+  }
+  const text = String(narrative.text || (typeof narrative === "string" ? narrative : "")).trim();
+  if (!text) throw new Error("The Rovo agent has not written this draft.");
+  return text;
+}
+
+function gather(action, payload) {
+  if (action === "screen") return { rows: screen(payload.opportunities, payload.criteria) };
+  if (action === "bid") return { bid: assessBid(payload.tender, payload.criteria) };
+  if (action === "brief") return { brief: prepareBrief(payload.account, payload.evidence) };
+  if (action === "monitor") return { changes: monitorAccounts(payload.events, payload.since) };
+  if (action === "diagram") return { diagram: draftDiagram(payload.item) };
+  if (action === "calculation") return { calculation: runCalculation(payload.item), conflicts: inputConflicts(payload.item, payload.evidence?.pages) };
+  if (action === "reply") return { request: payload.request, work: payload.item || null };
+  throw new Error("Peetu does not know that action.");
+}
+
+function factsFor(action, gathered) {
