@@ -473,3 +473,28 @@ function gather(action, payload) {
 }
 
 function factsFor(action, gathered) {
+  if (action === "screen") {
+    return {
+      rows: (gathered.rows || []).map((row) => ({
+        id: row.id,
+        client: row.client,
+        scope: row.scope,
+        sector: row.sector,
+        region: row.region,
+        value: row.value,
+        currency: row.currency,
+        deadline: row.deadline,
+        classified: row.classified,
+        listed: row.listed,
+        why: row.why,
+      })),
+    };
+  }
+  if (action === "bid") return gathered.bid;
+  if (action === "diagram") return { kind: gathered.diagram.kind, inputs: gathered.diagram.inputs };
+  if (action === "calculation") return { ...gathered.calculation, conflicts: gathered.conflicts };
+  if (action === "brief") return gathered.brief;
+  if (action === "monitor") return { changes: gathered.changes };
+  return gathered;
+}
+
