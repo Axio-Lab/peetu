@@ -164,3 +164,13 @@ test("a package description carries the account and the account events", () => {
     "Event: deadline | 2026-12-09 | Issue date moved to 18 March.",
   ].join("\n");
   const item = parseWorkItem({ key: "AIR-1", summary: "Terminal", labels: ["peetu", "kind-package"], description });
+  const account = accountFromText(description, item);
+  assert.equal(account.status, "Terminal systems is in design.");
+  assert.equal(account.items[0].summary, "Baggage power diversity is still the client's figure");
+  const events = eventsFromText(description, item.client);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].kind, "deadline");
+  assert.equal(events[0].at, "2026-12-09");
+  const changes = monitorAccounts(events, "2026-12-01");
+  assert.equal(changes.length, 1);
+});
