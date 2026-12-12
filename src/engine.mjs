@@ -395,3 +395,28 @@ function assertCurrent(item) {
 function assertPerson(actorId) {
   if (!actorId || actorId === PEETU_ID) throw new Error("Peetu does not approve its own work.");
 }
+
+function submitForReview(item, engineer, actorId) {
+  assertPerson(actorId);
+  if (!engineer?.id || !engineer?.name) throw new Error("Choose the engineer who will review this.");
+  if (engineer.id === PEETU_ID) throw new Error("Peetu does not review its own work.");
+  if (!item?.draft) throw new Error("Write the draft before sending it for review.");
+  if (item.status === "issued") throw new Error("This package has been issued.");
+  assertCurrent(item);
+  return {
+    ...item,
+    status: "in-review",
+    engineer: { id: engineer.id, name: engineer.name },
+    submittedBy: actorId,
+  };
+}
+
+function decideReview(item, decision, actorId) {
+  assertPerson(actorId);
+  if (item?.status !== "in-review") throw new Error("This draft is not waiting for review.");
+  if (!item.engineer || actorId !== item.engineer.id) throw new Error("Only the assigned engineer can approve this or send it back.");
+  if (decision === "approve") assertCurrent(item);
+  if (decision === "approve") return { ...item, status: "approved", decidedBy: actorId };
+  if (decision === "return") return { ...item, status: "returned", decidedBy: actorId };
+  throw new Error("Choose approve or return.");
+}
