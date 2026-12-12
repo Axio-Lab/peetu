@@ -420,3 +420,31 @@ function decideReview(item, decision, actorId) {
   if (decision === "return") return { ...item, status: "returned", decidedBy: actorId };
   throw new Error("Choose approve or return.");
 }
+
+// Read from the links on the work item, because search can lag behind a request that was just opened or closed.
+function linkedRequests(item, serviceProject) {
+  if (!serviceProject) return [];
+  return (item.linked || []).filter((entry) => !entry.done && entry.key.startsWith(`${serviceProject}-`)).map((entry) => ({ ...entry, linked: true }));
+}
+
+function issuePackage(item, actorId, evidence) {
+  if (!actorId || actorId === PEETU_ID) throw new Error("Peetu does not send the package to the client.");
+  if (item?.kind !== "package") throw new Error("Only a design package is issued to the client.");
+  if (item.status !== "approved") throw new Error("The package can be issued only after an engineer approves it.");
+  assertCurrent(item);
+  const open = (evidence?.requests || []).filter((request) => request.linked);
+  if (open.length) throw new Error(`Close the linked client requests first: ${open.map((request) => request.key).join(", ")}.`);
+  return { ...item, status: "issued", issuedBy: actorId };
+}
+
+function attachDraft(item, draft) {
+  if (item.status === "issued") throw new Error("This package has been issued.");
+  const drafts = { ...(item.drafts || {}), [draft.kind]: draft };
+  const text = ["bid", "brief", "diagram", "calculation"].map((kind) => drafts[kind]?.text).filter(Boolean);
+  // Each draft names its sources, so the combined text lists them once, at the end.
+  const blocks = [...new Set(text.join("\n\n").split(/\n{2,}/))];
+  const sources = new Set(blocks.filter((block) => block.startsWith("Sources:\n")).flatMap((block) => block.split("\n").slice(1)));
+  const body = blocks.filter((block) => !block.startsWith("Sources:\n"));
+  if (sources.size) body.push(["Sources:", ...sources].join("\n"));
+  return { ...item, drafts, draft: { kind: draft.kind, text: body.join("\n\n"), parts: drafts }, status: "draft" };
+}
