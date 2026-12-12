@@ -153,3 +153,36 @@ const packages = [
     engineer: null,
   },
 ];
+
+const accounts = [
+  {
+    id: "harbor",
+    name: "City of Harbor",
+    packageId: "AIR-214",
+    status: "Terminal systems is in design. The issue date is 18 March.",
+    items: [
+      { summary: "Baggage power diversity is still the client's figure", open: true },
+      { summary: "Fireman's override circuit is agreed", open: false },
+    ],
+    raise: ["Confirm the diversity before the single-line is issued.", "Ask who signs the tenant riser loads."],
+    pages: [{ title: "Harbor terminal systems specification" }, { title: "Review comments, 2 December" }],
+  },
+  {
+    id: "rail",
+    name: "National Rail",
+    packageId: "RLY-088",
+    status: "Signalling package is waiting on the drainage pump inputs.",
+    items: [{ summary: "Point-heating supply is not on this package", open: true }],
+    raise: ["Ask whether the pump duty is continuous or storm only."],
+    pages: [{ title: "Signalling package notes" }],
+  },
+  {
+    id: "gulf",
+    name: "Gulf Grid",
+    packageId: "NRG-012",
+    status: "Substation package is in draft. No local partner is named yet.",
+    items: [{ summary: "Primary voltage confirmed at 11 kV", open: false }],
+    raise: ["The bid is a no-go until a local partner is named."],
+    pages: [{ title: "Substation basis of design" }],
+  },
+];
