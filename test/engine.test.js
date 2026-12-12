@@ -114,3 +114,28 @@ test("a package cannot be issued until the assigned engineer approves it", () =>
   assert.equal(issued.status, "issued");
   assert.equal(issued.issuedBy, "noah");
 });
+
+test("a package keeps the agent's diagram and calculation in one draft", () => {
+  const drawn = run("diagram", { item: firm.packages[0], narrative: { text: "Single-line from the utility intake to the tenant risers." } }, "noah");
+  const calculated = run("calculation", { item: drawn.item, narrative: { text: "The demand current uses the checked result." } }, "noah");
+  assert.match(calculated.item.draft.text, /Single-line/);
+  assert.match(calculated.item.draft.text, /Result:/);
+  const waiting = run("submit", { item: calculated.item, engineer: { id: "ada", name: "Ada Okonkwo" } }, "noah");
+  assert.equal(waiting.item.status, "in-review");
+  assert.equal(waiting.item.engineer.name, "Ada Okonkwo");
+});
+
+test("a draft is not filed until the agent has written it", () => {
+  assert.throws(() => run("diagram", { item: firm.packages[0] }, "noah"), /has not written/);
+});
+
+test("the agent's wording cannot turn a no-go into a go", () => {
+  const gulf = firm.opportunities.find((item) => item.key === "TEN-17");
+  const result = run("bid", { tender: gulf, criteria: firm.criteria, narrative: { text: "This is a strong go. We should bid." } }, "noah");
+  assert.equal(result.bid.decision, "no-go");
+  assert.match(result.comment, /Decision: no-go/);
+  assert.match(result.item.draft.text, /strong go/);
+});
+
+test("a Jira work item becomes a pursuit from its labels and description", () => {
+  const item = parseWorkItem({
