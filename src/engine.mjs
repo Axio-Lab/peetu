@@ -523,3 +523,28 @@ function run(action, payload, actorId) {
     const rows = gather(action, payload).rows.map((row) => ({ ...row, agent: agentText(payload.narrative, row.id) }));
     return { rows, comment: rows.map(screenComment).join("\n\n") };
   }
+  if (action === "bid") {
+    const bid = gather(action, payload).bid;
+    const written = agentText(payload.narrative);
+    const lines = [`Decision: ${bid.decision}.`, written, "", "Checklist:"];
+    for (const check of bid.checks) lines.push(`- ${check.item}: ${check.met ? "met" : "not met"}${check.detail ? ` (${check.detail})` : ""}`);
+    const comment = withSources(lines.join("\n"), payload.evidence);
+    return { bid, comment, item: attachDraft(payload.tender, { kind: "bid", text: comment, bid, source: "agent" }) };
+  }
+  if (action === "brief") {
+    const brief = gather(action, payload).brief;
+    const comment = withSources(`${agentText(payload.narrative)}\n\n${briefComment(brief, payload.evidence)}`, payload.evidence);
+    return { brief, comment, item: payload.item ? attachDraft(payload.item, { kind: "brief", text: comment, brief, source: "agent" }) : null };
+  }
+  if (action === "monitor") {
+    const changes = gather(action, payload).changes;
+    const comment = `${agentText(payload.narrative)}\n\n${monitorComment(changes)}`;
+    return { changes, comment };
+  }
+  if (action === "diagram") {
+    const diagram = gather(action, payload).diagram;
+    const comment = withSources(`${agentText(payload.narrative)}\n\n${diagramComment(diagram)}`, payload.evidence);
+    return { diagram, comment, item: attachDraft(payload.item, { kind: "diagram", text: comment, diagram, source: "agent" }) };
+  }
+  if (action === "calculation") {
+    const { calculation, conflicts } = gather(action, payload);
