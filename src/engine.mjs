@@ -548,3 +548,36 @@ function run(action, payload, actorId) {
   }
   if (action === "calculation") {
     const { calculation, conflicts } = gather(action, payload);
+    const parts = [agentText(payload.narrative), `Checked with the firm's method:\n${calculationComment(calculation)}`];
+    if (conflicts.length) parts.push(conflictComment(conflicts));
+    const comment = withSources(parts.join("\n\n"), payload.evidence);
+    return { calculation, conflicts, comment, item: attachDraft(payload.item, { kind: "calculation", text: comment, calculation, conflicts, source: "agent" }) };
+  }
+  if (action === "reply") {
+    return { reply: agentText(payload.narrative), comment: replyComment(agentText(payload.narrative), payload.evidence) };
+  }
+  if (action === "submit") {
+    const item = submitForReview(payload.item, payload.engineer, actorId);
+    return { item, comment: `Assigned to ${item.engineer.name} for review. The draft is ${Object.keys(item.drafts || {}).join(", ") || item.draft.kind}.` };
+  }
+  if (action === "decide") {
+    const item = decideReview(payload.item, payload.decision, actorId);
+    const comment = item.status === "approved" ? (item.kind === "package" ? "Approved. The package can be issued." : "Approved.") : "Sent back. The draft needs another pass.";
+    return { item, comment };
+  }
+  if (action === "issue") {
+    const item = issuePackage(payload.item, actorId, payload.evidence);
+    return { item, comment: "Issued by the project team. Peetu did not send it." };
+  }
+  throw new Error("Peetu does not know that action.");
+}
+
+function money(value, currency = "EUR") {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "unknown value";
+  try {
+    return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  } catch {
+    return `${amount} ${currency}`;
+  }
+}
