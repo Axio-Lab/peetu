@@ -23,3 +23,29 @@ async function call(actor, path, options = {}) {
   if (text) {
     try {
       body = JSON.parse(text);
+    } catch {
+      body = { message: text.slice(0, 300) };
+    }
+  }
+  if (!response.ok) {
+    const fieldErrors = body.errors ? Object.values(body.errors).join(" ") : "";
+    const message = [body.errorMessages?.join(" "), fieldErrors, body.errorMessage, body.message].filter(Boolean).join(" ") || `Jira returned ${response.status}`;
+    throw new JiraError(message, response.status);
+  }
+  return body;
+}
+
+function plainText(node) {
+  if (!node) return "";
+  if (typeof node === "string") return node;
+  if (Array.isArray(node)) return node.map(plainText).join("");
+  if (node.type === "text") return node.text || "";
+  if (node.type === "hardBreak") return "\n";
+  const inner = plainText(node.content);
+  if (["paragraph", "heading", "listItem", "tableRow"].includes(node.type)) return inner.endsWith("\n") ? inner : `${inner}\n`;
+  return inner;
+}
+
+async function myself(actor) {
+  return call(actor, route`/rest/api/3/myself`);
+}
