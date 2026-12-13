@@ -49,3 +49,28 @@ function plainText(node) {
 async function myself(actor) {
   return call(actor, route`/rest/api/3/myself`);
 }
+
+async function listProjects(actor) {
+  const body = await call(actor, route`/rest/api/3/project/search?maxResults=100&orderBy=name`);
+  return (body.values || []).map((project) => ({ key: project.key, name: project.name, type: project.projectTypeKey }));
+}
+
+const FIELDS = ["summary", "labels", "description", "assignee", "status", "priority", "created", "updated", "issuelinks", "subtasks"];
+const PROJECT_KEY = /^[A-Z][A-Z0-9_]+$/;
+const ISSUE_KEY = /^[A-Z][A-Z0-9_]+-\d+$/;
+
+function projectKeyOf(value) {
+  if (!PROJECT_KEY.test(String(value || ""))) throw new Error("Choose a Jira project.");
+  return String(value);
+}
+
+function quoted(value) {
+  return `"\\"${String(value).replace(/["\\]/g, " ").trim()}\\""`;
+}
+
+function readIssue(issue) {
+  const fields = issue.fields || {};
+  const near = [
+    ...(fields.issuelinks || []).map((link) => link.outwardIssue || link.inwardIssue).filter(Boolean),
+    ...(fields.subtasks || []),
+  ];
