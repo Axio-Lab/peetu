@@ -28,3 +28,35 @@ test("an input that differs from a Confluence table is reported", () => {
   assert.match(text, /^Diversity 0\.65$/m);
   assert.deepEqual(inputConflicts(pkg(), [{ title: "Basis of design", text }]), [{ input: "Diversity", used: 0.7, written: 0.65, page: "Basis of design" }]);
 });
+
+test("a calculation draft names the conflict and its sources", () => {
+  const evidence = { pages: [{ title: "Basis", url: "https://x.atlassian.net/wiki/1", text: "Diversity: 0.65" }], requests: [], ideas: [], systems: [], unavailable: [{ product: "Assets", reason: "Assets is not on this site." }] };
+  const result = run("calculation", { item: pkg(), evidence, narrative: { text: "Checked." } }, "me");
+  assert.match(result.comment, /Diversity is 0\.7 on the work item and 0\.65 in "Basis"/);
+  assert.match(result.comment, /Confluence: Basis https:/);
+  assert.match(result.comment, /Not read: Assets\. Assets is not on this site\./);
+});
+
+test("the brief includes client requests and unfinished linked work", () => {
+  const item = pkg();
+  const account = { name: item.client, status: "In design", items: [{ summary: "Generator sizing", open: true }], raise: [], pages: [] };
+  const { brief } = gather("brief", { account, item, evidence: { requests: [{ key: "RFI-1", summary: "Confirm duty", status: "Open" }], pages: [{ title: "Spec" }], systems: [{ key: "CLA-2", name: "SCADA gateway", details: [] }] } });
+  assert.deepEqual(brief.openItems, ["Generator sizing", "RFI-1 Confirm duty (client request, Open)"]);
+  assert.deepEqual(brief.pages, ["Spec"]);
+  assert.deepEqual(brief.systems, ["SCADA gateway"]);
+});
+
+test("a linked open client request holds the package", () => {
+  const approved = { ...pkg(), status: "approved" };
+  assert.throws(() => issuePackage(approved, "me", { requests: [{ key: "RFI-1", linked: true }] }), /RFI-1/);
+  assert.equal(issuePackage(approved, "me", { requests: [{ key: "RFI-2", linked: false }] }).status, "issued");
+});
+
+test("requirements on the work item decide the bid", () => {
+  const description = "Client: Northern Grid\nSector: energy\nRegion: UK\nValue: £24.5m\nCurrency: GBP\nDeadline: 2099-02-01\nRequirement: ISO 19650 | met | Certificate 2025\nRequirement: Local partner | not met | None named\nRequirement: Insurance";
+  const tender = parseWorkItem({ key: "INF-2", summary: "Substation", labels: ["peetu"], description });
+  assert.equal(tender.value, 24500000);
+  const { bid } = gather("bid", { tender, criteria: DEFAULT_CRITERIA });
+  assert.equal(bid.decision, "no-go");
+  assert.deepEqual(bid.checks.filter((check) => !check.met).map((check) => check.item), ["Local partner", "Insurance"]);
+});
