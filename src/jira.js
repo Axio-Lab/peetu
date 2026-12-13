@@ -153,3 +153,32 @@ async function createIssue(projectKey, { summary, labels, description }) {
     body: { fields: { project: { key: projectKey }, issuetype: { id: type.id }, summary, labels, description: adf(description) } },
   });
 }
+
+async function linkIssues(inwardKey, outwardKey, names) {
+  const body = await call(undefined, route`/rest/api/3/issueLinkType`);
+  const types = body.issueLinkTypes || [];
+  const type = names.map((name) => types.find((entry) => entry.name === name)).find(Boolean);
+  if (!type) throw new Error("This site has no link type Peetu can use.");
+  await call(undefined, route`/rest/api/3/issueLink`, {
+    method: "POST",
+    body: { type: { name: type.name }, inwardIssue: { key: inwardKey }, outwardIssue: { key: outwardKey } },
+  });
+}
+
+// A move to a done status also sets a resolution, so Jira and its reports count the work as resolved.
+function resolutionFor(transition) {
+  const allowed = transition.fields?.resolution?.allowedValues || [];
+  if (!allowed.length) return null;
+  const pick = ["Resolved", "Done"].map((name) => allowed.find((value) => value.name === name)).find(Boolean) || allowed[0];
+  return { id: pick.id };
+}
+
+async function moveTo(issueKey, wanted) {
+  const body = await call(undefined, route`/rest/api/3/issue/${issueKey}/transitions?expand=transitions.fields`);
+  const options = body.transitions || [];
+  const target = wanted.map((test) => options.find((entry) => test(entry.to))).find(Boolean);
+  if (!target) return "";
+  const resolution = resolutionFor(target);
+  await call(undefined, route`/rest/api/3/issue/${issueKey}/transitions`, { method: "POST", body: { transition: { id: target.id }, ...(resolution ? { fields: { resolution } } : {}) } });
+  return target.to.name;
+}
