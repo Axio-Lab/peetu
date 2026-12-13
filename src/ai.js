@@ -53,3 +53,32 @@ async function publicSettings() {
   );
   return { provider: active.id, providers };
 }
+
+async function saveProvider(providerId) {
+  const chosen = providerById(providerId);
+  await kvs.set(SETTINGS_KEY, { provider: chosen.id });
+  return publicSettings();
+}
+
+async function setProviderKey({ provider, apiKey }) {
+  const chosen = providerById(provider);
+  if (chosen.hosted) throw new Error("Atlassian AI is included and needs no key.");
+  const key = String(apiKey || "").trim();
+  if (key.length < 20 || /\s/.test(key)) throw new Error(`Paste the full ${chosen.label} API key.`);
+  await kvs.setSecret(chosen.secret, key);
+  const hints = await read(HINTS_KEY, {});
+  hints[chosen.id] = { last4: key.slice(-4) };
+  await kvs.set(HINTS_KEY, hints);
+  await kvs.set(SETTINGS_KEY, { provider: chosen.id });
+  return publicSettings();
+}
+
+async function removeProviderKey(providerId) {
+  const chosen = providerById(providerId);
+  if (chosen.hosted) throw new Error("Atlassian AI is included and has no key to remove.");
+  await kvs.deleteSecret(chosen.secret);
+  const hints = await read(HINTS_KEY, {});
+  delete hints[chosen.id];
+  await kvs.set(HINTS_KEY, hints);
+  return publicSettings();
+}
