@@ -99,3 +99,29 @@ function readIssue(issue) {
 async function search(jql, { max = 50, changelog = false } = {}) {
   const issues = [];
   let nextPageToken;
+  do {
+    const body = await call(undefined, route`/rest/api/3/search/jql`, {
+      method: "POST",
+      body: { jql, maxResults: Math.min(100, max - issues.length), fields: FIELDS, ...(changelog ? { expand: "changelog" } : {}), ...(nextPageToken ? { nextPageToken } : {}) },
+    });
+    issues.push(...(body.issues || []));
+    nextPageToken = body.isLast ? undefined : body.nextPageToken;
+  } while (nextPageToken && issues.length < max);
+  return issues.map(readIssue);
+}
+
+async function searchPeetuIssues(projectKey, options) {
+  return search(`project = ${projectKeyOf(projectKey)} AND labels = peetu ORDER BY updated DESC`, { max: 200, ...options });
+}
+
+async function getIssue(issueKey) {
+  if (!ISSUE_KEY.test(String(issueKey || ""))) throw new Error("Enter a work item key.");
+  return readIssue(await call(undefined, route`/rest/api/3/issue/${issueKey}?fields=${FIELDS.join(",")}`));
+}
+
+async function allowed(permission, projectKey) {
+  const body = projectKey
+    ? await call(undefined, route`/rest/api/3/mypermissions?permissions=${permission}&projectKey=${projectKey}`)
+    : await call(undefined, route`/rest/api/3/mypermissions?permissions=${permission}`);
+  return Boolean(body.permissions?.[permission]?.havePermission);
+}
