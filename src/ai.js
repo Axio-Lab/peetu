@@ -23,3 +23,33 @@ async function read(key, fallback) {
   return value === undefined || value === null ? fallback : value;
 }
 
+async function getSecret(key) {
+  const value = await kvs.getSecret(key);
+  return value === undefined || value === null ? "" : String(value);
+}
+
+async function publicSettings() {
+  const stored = await read(SETTINGS_KEY, {});
+  const hints = await read(HINTS_KEY, {});
+  const active = providerById(stored.provider);
+  const providers = await Promise.all(
+    PROVIDERS.map(async (provider) => {
+      let configured = Boolean(provider.hosted);
+      if (!provider.hosted) {
+        try {
+          configured = Boolean(await getSecret(provider.secret));
+        } catch {
+          configured = false;
+        }
+      }
+      return {
+        id: provider.id,
+        label: provider.label,
+        hosted: Boolean(provider.hosted),
+        configured,
+        keyHint: hints[provider.id]?.last4 || "",
+      };
+    }),
+  );
+  return { provider: active.id, providers };
+}
