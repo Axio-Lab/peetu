@@ -27,3 +27,29 @@ async function search(qlQuery, maxResults = 25) {
   if (!response.ok) throw new Error(`Assets returned ${response.status}.`);
   return response.json();
 }
+
+function origin(link) {
+  try {
+    return new URL(link).origin;
+  } catch {
+    return "";
+  }
+}
+
+function toObject(object, names) {
+  const details = (object.attributes || [])
+    .map((attribute) => {
+      const name = names.get(String(attribute.objectTypeAttributeId)) || attribute.objectTypeAttribute?.name || "";
+      const value = (attribute.objectAttributeValues || []).map((entry) => entry.displayValue ?? entry.value).filter((entry) => entry !== undefined && entry !== null && entry !== "").join(", ");
+      return { name, value: String(value) };
+    })
+    .filter((entry) => entry.name && entry.value && !HIDDEN.has(entry.name.toLowerCase()));
+  return {
+    id: String(object.id),
+    key: object.objectKey || "",
+    name: object.label || object.name || "",
+    type: object.objectType?.name || "",
+    details,
+    url: `${origin(object._links?.self)}/jira/assets/object/${object.id}`,
+  };
+}
