@@ -89,3 +89,32 @@ test("the model sees page text but never page links", () => {
   assert.equal(facts.evidence.pages[0].text, "Duty is N+1.");
   assert.equal(JSON.stringify(facts).includes("https://secret"), false);
 });
+
+test("a long component name wraps inside its box", () => {
+  const { svg } = draftDiagram({ components: ["2 x 2000 kVA transformers"] });
+  assert.match(svg, />2 x 2000 kVA</);
+  assert.match(svg, />transformers</);
+});
+
+test("a calculation made from old inputs cannot be reviewed, approved, or issued", () => {
+  const { item } = run("calculation", { item: pkg(), narrative: { text: "Checked." } }, "me");
+  const engineer = { id: "ada", name: "Ada" };
+  const waiting = run("submit", { item, engineer }, "me").item;
+  const changed = { inputs: { ...item.inputs, diversity: 0.65 } };
+  assert.throws(() => run("submit", { item: { ...item, ...changed }, engineer }, "me"), /inputs changed/);
+  assert.throws(() => run("decide", { item: { ...waiting, ...changed }, decision: "approve" }, "ada"), /inputs changed/);
+  assert.equal(run("decide", { item: { ...waiting, ...changed }, decision: "return" }, "ada").item.status, "returned");
+  assert.throws(() => issuePackage({ ...waiting, ...changed, status: "approved" }, "me"), /inputs changed/);
+});
+
+test("a draft with real line breaks or a code fence is still read", () => {
+  assert.equal(parseJson('{"text":"Inputs:\n- Load \\"3150\\" kW\n\nResult"}').text, 'Inputs:\n- Load "3150" kW\n\nResult');
+  assert.equal(parseJson('```json\n{"text":"a\\nb"}\n```').text, "a\nb");
+  assert.equal(parseJson('{"text":"cut off'), undefined);
+});
+
+test("the issue check reads links, skips closed requests, and ignores other projects", () => {
+  const item = { linked: [{ key: "RFI-1", done: true }, { key: "RFI-2", done: false }, { key: "OPS-4", done: false }] };
+  assert.deepEqual(linkedRequests(item, "RFI").map((request) => request.key), ["RFI-2"]);
+  assert.deepEqual(linkedRequests(item, ""), []);
+});
