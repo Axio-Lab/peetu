@@ -52,3 +52,28 @@ async function onRequest(event, context, replyTo) {
   const lib = await engine();
   for (const workspace of (await workspaces()).filter((entry) => entry.serviceProject === serviceProject)) {
     await once(`peetu-event:request:${requestKey}:${workspace.projectKey}`, async () => {
+      const request = await service.getRequest(requestKey);
+      const item = lib.requestTarget(request, await workFor(workspace.projectKey));
+      if (!item) return;
+      if (!request.linkedKeys.includes(item.key)) await jira.linkIssues(item.key, requestKey, ["Relates"]);
+      let note = lib.requestNotice(request, item);
+      try {
+        await replyTo({ requestKey, projectKey: workspace.projectKey }, { cloudId: cloudIdOf(context) });
+      } catch (error) {
+        note = `${note.replace(" and drafted a reply as an internal note on the request", "")}\n\nThe reply was not drafted: ${message(error)}`;
+      }
+      await jira.addComment(undefined, item.key, note);
+    });
+  }
+}
+
+// A changed page in a connected space: check every package that relies on it.
+async function onPage(event) {
+  const content = event?.content;
+  if (!content || content.type !== "page" || event.selfGenerated || /^Transmittal /.test(content.title || "")) return;
+  const lib = await engine();
+  const matching = (await workspaces()).filter((entry) => entry.spaceKey && entry.spaceKey === content.space?.key);
+  if (!matching.length) return;
+  const page = await confluence.getPage(content.id);
+  for (const workspace of matching) {
+    for (const item of await workFor(workspace.projectKey)) {
