@@ -60,3 +60,32 @@ test("requirements on the work item decide the bid", () => {
   assert.equal(bid.decision, "no-go");
   assert.deepEqual(bid.checks.filter((check) => !check.met).map((check) => check.item), ["Local partner", "Insurance"]);
 });
+
+test("an idea becomes a pursuit that still passes the screen", () => {
+  const idea = parseWorkItem({ key: "OPP-1", summary: "Airport east", labels: [], description: "Client: East Airport\nSector: Airport\nRegion: Middle East\nValue: 31,000,000\nDeadline: 2099-01-01" });
+  const target = pursuitFromIdea(idea);
+  assert.deepEqual(target.labels, ["peetu", "kind-pursuit", "sector-airport", "region-middle-east", "value-31000000", "deadline-2099-01-01"]);
+  const [row] = screen([parseWorkItem({ key: "INF-3", ...target })], DEFAULT_CRITERIA);
+  assert.equal(row.listed, true);
+});
+
+test("a request goes to its linked work item, then the client's package", () => {
+  const items = [{ key: "INF-2", kind: "pursuit", client: "Harbour" }, { key: "INF-1", kind: "package", client: "Harbour" }];
+  assert.equal(clientFor({ summary: "harbour query" }, items).key, "INF-1");
+  assert.equal(clientFor({ summary: "harbour query", linkedKeys: ["INF-2"] }, items).key, "INF-2");
+  assert.equal(clientFor({ summary: "printer" }, items), null);
+});
+
+test("Jira history becomes account changes", () => {
+  const issue = { key: "INF-2", summary: "Substation", created: "2026-12-01T09:00:00.000+0000", changelog: [{ created: "2026-12-10T09:00:00.000+0000", items: [{ field: "labels", fromString: "deadline-2027-01-01 peetu", toString: "deadline-2027-02-01 peetu" }, { field: "status", fromString: "To Do", toString: "Done" }] }] };
+  const events = changesFromJira(issue, { client: "Northern Grid", kind: "pursuit" });
+  assert.deepEqual(events.map((event) => event.kind), ["tender", "deadline", "status"]);
+  const { changes } = gather("monitor", { events, since: "2026-12-05" });
+  assert.equal(changes.length, 2);
+});
+
+test("the model sees page text but never page links", () => {
+  const facts = forModel("reply", { request: { key: "RFI-1" } }, { pages: [{ title: "Spec", url: "https://secret", text: "Duty is N+1." }] });
+  assert.equal(facts.evidence.pages[0].text, "Duty is N+1.");
+  assert.equal(JSON.stringify(facts).includes("https://secret"), false);
+});
