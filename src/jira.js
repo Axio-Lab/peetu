@@ -209,3 +209,28 @@ function adf(text) {
     })),
   };
 }
+
+async function addComment(actor, issueKey, text) {
+  return call(actor, route`/rest/api/3/issue/${issueKey}/comment`, {
+    method: "POST",
+    body: { body: adf(text) },
+  });
+}
+
+async function assignIssue(actor, issueKey, accountId) {
+  await call(actor, route`/rest/api/3/issue/${issueKey}/assignee`, {
+    method: "PUT",
+    body: { accountId },
+  });
+}
+
+async function attachSvg(actor, issueKey, filename, svg) {
+  const form = new FormData();
+  form.append("file", new Blob([svg], { type: "image/svg+xml" }), filename);
+  return call(actor, route`/rest/api/3/issue/${issueKey}/attachments`, {
+    method: "POST",
+    headers: { "X-Atlassian-Token": "no-check", Accept: "application/json" },
+    body: form,
+  });
+}
+
