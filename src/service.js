@@ -24,3 +24,25 @@ async function getRequest(issueKey) {
 async function addInternalNote(issueKey, text) {
   return jira.call(undefined, route`/rest/servicedeskapi/request/${issueKey}/comment`, { method: "POST", body: { body: text, public: false } });
 }
+
+// Public: the client sees this. Only an engineer's own words reach here, never a draft Peetu posts on its own.
+async function addPublicReply(issueKey, text) {
+  return jira.call(undefined, route`/rest/servicedeskapi/request/${issueKey}/comment`, { method: "POST", body: { body: text, public: true } });
+}
+
+const DRAFT_NOTICE = "Draft reply. Not sent to the client.";
+
+// The reply text of the newest draft Peetu saved on a request, wherever it was drafted: in Peetu, in Rovo, or by the request event.
+function draftText(body) {
+  const text = String(body || "");
+  if (!text.startsWith(DRAFT_NOTICE)) return "";
+  return text.slice(DRAFT_NOTICE.length).split(/\n\s*Sources:\s*\n/)[0].trim();
+}
+
+async function latestDraft(issueKey) {
+  const body = await jira.call(undefined, route`/rest/servicedeskapi/request/${issueKey}/comment?public=false&internal=true&limit=100`);
+  const drafts = (body.values || []).map((comment) => draftText(comment.body)).filter(Boolean);
+  return drafts[drafts.length - 1] || "";
+}
+
+module.exports = { desks, openRequests, getRequest, addInternalNote, addPublicReply, latestDraft, draftText };
