@@ -234,3 +234,25 @@ async function attachSvg(actor, issueKey, filename, svg) {
   });
 }
 
+module.exports = {
+  isPerson,
+  call,
+  quoted,
+  projectKeyOf,
+  myself,
+  listProjects,
+  search,
+  searchPeetuIssues,
+  getIssue,
+  allowed,
+  assignable,
+  assignableTo,
+  createIssue,
+  linkIssues,
+  moveTo,
+  addComment,
+  assignIssue,
+  attachSvg,
+  adf,
+  JiraError,
+};
