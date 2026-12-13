@@ -182,3 +182,30 @@ async function moveTo(issueKey, wanted) {
   await call(undefined, route`/rest/api/3/issue/${issueKey}/transitions`, { method: "POST", body: { transition: { id: target.id }, ...(resolution ? { fields: { resolution } } : {}) } });
   return target.to.name;
 }
+
+function textNodes(line) {
+  return line
+    .split(/(https:\/\/[^\s)]+)/)
+    .filter(Boolean)
+    .map((part) => (part.startsWith("https://") ? { type: "text", text: part, marks: [{ type: "link", attrs: { href: part } }] } : { type: "text", text: part }));
+}
+
+function adf(text) {
+  const paragraphs = String(text || "")
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  return {
+    type: "doc",
+    version: 1,
+    content: (paragraphs.length ? paragraphs : [" "]).map((block) => ({
+      type: "paragraph",
+      content: block.split("\n").flatMap((line, index) => {
+        const nodes = [];
+        if (index > 0) nodes.push({ type: "hardBreak" });
+        nodes.push(...textNodes(line || " "));
+        return nodes;
+      }),
+    })),
+  };
+}
