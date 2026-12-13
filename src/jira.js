@@ -74,3 +74,28 @@ function readIssue(issue) {
     ...(fields.issuelinks || []).map((link) => link.outwardIssue || link.inwardIssue).filter(Boolean),
     ...(fields.subtasks || []),
   ];
+  return {
+    key: issue.key,
+    issueId: String(issue.id || ""),
+    summary: fields.summary || "",
+    labels: fields.labels || [],
+    description: plainText(fields.description).trim(),
+    assignee: fields.assignee ? { id: fields.assignee.accountId, name: fields.assignee.displayName } : null,
+    status: fields.status?.name || "",
+    done: fields.status?.statusCategory?.key === "done",
+    priority: fields.priority?.name || "",
+    created: fields.created || "",
+    updated: fields.updated || "",
+    linked: near.map((entry) => ({
+      key: entry.key,
+      summary: entry.fields?.summary || "",
+      status: entry.fields?.status?.name || "",
+      done: entry.fields?.status?.statusCategory?.key === "done",
+    })),
+    changelog: issue.changelog?.histories || [],
+  };
+}
+
+async function search(jql, { max = 50, changelog = false } = {}) {
+  const issues = [];
+  let nextPageToken;
