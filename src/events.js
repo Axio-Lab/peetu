@@ -77,3 +77,33 @@ async function onPage(event) {
   const page = await confluence.getPage(content.id);
   for (const workspace of matching) {
     for (const item of await workFor(workspace.projectKey)) {
+      const reaction = lib.pageReaction(item, page);
+      if (!reaction) continue;
+      const key = `peetu-page-check:${item.key}:${page.id}`;
+      const before = (await kvs.get(key)) || "";
+      if (reaction.signature === before) continue;
+      await kvs.set(key, reaction.signature);
+      if (reaction.sendBack) {
+        await store.writeReview(item.key, { ...item, status: "returned" });
+        try {
+          await jira.moveTo(item.key, [(status) => /^in progress$/i.test(status?.name || ""), (status) => status?.statusCategory?.key === "indeterminate"]);
+        } catch (error) {
+          reaction.comment = `${reaction.comment}\n\nThe status did not change: ${message(error)}`;
+        }
+      }
+      await jira.addComment(undefined, item.key, reaction.comment);
+    }
+  }
+}
+
+function handle(name, work) {
+  return async (event, context) => {
+    try {
+      await runAsApp(() => work(event, context));
+    } catch (error) {
+      console.error(`${name} failed: ${message(error)}`);
+    }
+  };
+}
+
+module.exports = { handle, onRequest, onPage, workspaces };
