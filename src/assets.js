@@ -1,0 +1,29 @@
+const forgeApi = require("@forge/api");
+const { route } = forgeApi;
+const { client } = require("./actor");
+
+const MISSING = "Assets is not on this site, or you do not have access to it.";
+const HIDDEN = new Set(["key", "name", "created", "updated"]);
+
+// The workspace id is looked up on every call. It differs per site, so it is never kept between runs.
+async function workspaceId() {
+  const response = await client().requestJira(route`/rest/servicedeskapi/assets/workspace`);
+  if (!response.ok) throw new Error(response.status === 404 ? MISSING : `Assets returned ${response.status}.`);
+  const id = (await response.json()).values?.[0]?.workspaceId;
+  if (!id) throw new Error(MISSING);
+  return id;
+}
+
+const quoted = (value) => `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+
+async function search(qlQuery, maxResults = 25) {
+  const workspace = await workspaceId();
+  const response = await client().requestJira(route`/jsm/assets/workspace/${workspace}/v1/object/aql?maxResults=${maxResults}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ qlQuery }),
+  });
+  if (response.status === 401 || response.status === 403) throw new Error(MISSING);
+  if (!response.ok) throw new Error(`Assets returned ${response.status}.`);
+  return response.json();
+}
