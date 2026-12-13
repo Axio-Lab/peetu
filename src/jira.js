@@ -125,3 +125,31 @@ async function allowed(permission, projectKey) {
     : await call(undefined, route`/rest/api/3/mypermissions?permissions=${permission}`);
   return Boolean(body.permissions?.[permission]?.havePermission);
 }
+
+// Service accounts are licensed users too, so they are told apart by name.
+const SERVICE_ACCOUNT = /(^|[-_\s])bot([-_\s\d]|$)|bitbucket|automation|integration|service account|system/i;
+
+function isPerson(user) {
+  return user.accountType === "atlassian" && user.active !== false && !SERVICE_ACCOUNT.test(user.displayName || "");
+}
+
+async function assignable(projectKey) {
+  const body = await call(undefined, route`/rest/api/3/user/assignable/search?project=${projectKeyOf(projectKey)}&maxResults=100`);
+  return (Array.isArray(body) ? body : []).filter(isPerson).map((user) => ({ id: user.accountId, name: user.displayName }));
+}
+
+async function assignableTo(issueKey, accountId) {
+  const body = await call(undefined, route`/rest/api/3/user/assignable/search?issueKey=${issueKey}&accountId=${accountId}`);
+  const user = (Array.isArray(body) ? body : []).find((entry) => entry.accountId === accountId && isPerson(entry));
+  return user ? { id: user.accountId, name: user.displayName } : null;
+}
+
+async function createIssue(projectKey, { summary, labels, description }) {
+  const project = await call(undefined, route`/rest/api/3/project/${projectKeyOf(projectKey)}`);
+  const type = (project.issueTypes || []).find((entry) => entry.name === "Task") || (project.issueTypes || []).find((entry) => !entry.subtask && entry.hierarchyLevel === 0);
+  if (!type) throw new Error("This project has no work type Peetu can create.");
+  return call(undefined, route`/rest/api/3/issue`, {
+    method: "POST",
+    body: { fields: { project: { key: projectKey }, issuetype: { id: type.id }, summary, labels, description: adf(description) } },
+  });
+}
