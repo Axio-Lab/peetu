@@ -144,3 +144,23 @@ test("a new request goes to the client's open package, not to issued work", () =
   assert.equal(requestTarget({ summary: "Unrelated question", description: "" }, items), null);
   assert.match(requestNotice({ key: "RFI-4", summary: "Loads" }, items[2]), /cannot be issued/);
 });
+
+test("a changed page flags new conflicts and sends approved work back", () => {
+  const item = { key: "INFRA-5", kind: "package", client: "Harbourline", status: "approved", inputs: { diversity: 0.65 }, description: "" };
+  const page = { title: "Pier C basis", text: "Client: Harbourline\nDiversity: 0.7", url: "https://x/p" };
+  const reaction = pageReaction(item, page);
+  assert.equal(reaction.sendBack, true);
+  assert.match(reaction.comment, /0.65 here and 0.7/);
+  assert.equal(pageReaction({ ...item, status: "draft" }, page).sendBack, false);
+  assert.equal(pageReaction(item, { ...page, text: "Client: Harbourline\nDiversity: 0.65" }).signature, "");
+  assert.equal(pageReaction(item, { title: "Other", text: "Diversity: 0.7" }), null);
+  assert.equal(pageReaction({ ...item, status: "issued" }, page), null);
+});
+
+test("the brief does not list pages and assets that its sources already link", () => {
+  const evidence = { pages: [{ title: "Basis", url: "https://x/1" }], requests: [], ideas: [], systems: [{ key: "CLA-1", name: "Pump station", details: [], url: "https://x/a/1" }], unavailable: [] };
+  const text = briefComment({ account: "Client", status: "Live", openItems: [], raise: [], pages: ["Basis", "Notes"], systems: ["Pump station"] }, evidence);
+  assert.doesNotMatch(text, /- Basis/);
+  assert.match(text, /- Notes/);
+  assert.doesNotMatch(text, /Assets:/);
+});
