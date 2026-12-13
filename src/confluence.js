@@ -49,3 +49,35 @@ function phrase(value) {
   return `"\\"${String(value).replace(/["\\]/g, " ").trim()}\\""`;
 }
 
+async function spaces() {
+  const body = await call(route`/wiki/api/v2/spaces?limit=100&status=current`);
+  return (body.results || []).filter((space) => space.type !== "personal").map((space) => ({ id: space.id, key: space.key, name: space.name })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function search(cql, limit = 5) {
+  const body = await call(route`/wiki/rest/api/search?cql=${cql}&limit=${limit}`);
+  const base = body._links?.base || "";
+  return (body.results || [])
+    .filter((row) => row.content?.id)
+    .map((row) => ({ id: row.content.id, title: row.content.title, url: base && row.url ? `${base}${row.url}` : "", updated: row.lastModified || "" }));
+}
+
+async function readPage(id) {
+  return (await getPage(id)).text;
+}
+
+async function getPage(id) {
+  const body = await call(route`/wiki/api/v2/pages/${id}?body-format=storage`);
+  const base = body._links?.base || "";
+  return { id: String(body.id), title: body.title || "", url: base && body._links?.webui ? `${base}${body._links.webui}` : "", text: plain(tableRows(body.body?.storage?.value)).slice(0, 12000) };
+}
+
+// The pages a person named on the work item come first, then pages that name the client.
+async function pagesFor({ client, titles = [], spaceKey }) {
+  const scope = `type = page${spaceKey ? ` AND space = "${String(spaceKey).replace(/["\\]/g, "")}"` : ""}`;
+  const queries = titles.slice(0, 4).map((title) => search(`${scope} AND title ~ ${phrase(title)}`, 1));
+  if (client) queries.push(search(`${scope} AND text ~ ${phrase(client)} AND title !~ "Transmittal" ORDER BY lastmodified DESC`, 5));
+  const found = (await Promise.all(queries)).flat();
+  const unique = [...new Map(found.map((page) => [page.id, page])).values()].slice(0, 5);
+  return Promise.all(unique.map(async (page) => ({ ...page, text: (await readPage(page.id)).slice(0, 12000) })));
+}
