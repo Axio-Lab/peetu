@@ -118,3 +118,29 @@ test("the issue check reads links, skips closed requests, and ignores other proj
   assert.deepEqual(linkedRequests(item, "RFI").map((request) => request.key), ["RFI-2"]);
   assert.deepEqual(linkedRequests(item, ""), []);
 });
+
+test("a linked client request is listed once in the brief", () => {
+  const account = { client: "Harbourline", items: [{ summary: "RFI-1 Which diversity? (Open)", open: true }], pages: [], agenda: [] };
+  const { brief } = gather("brief", { account, evidence: { requests: [{ key: "RFI-1", summary: "Which diversity?", status: "Open" }], pages: [], ideas: [], systems: [] } });
+  assert.equal(JSON.stringify(brief.openItems).match(/RFI-1/g).length, 1);
+});
+
+test("a package with several drafts lists its sources once", () => {
+  const evidence = { pages: [{ title: "Basis", url: "https://x/1", text: "" }], requests: [], ideas: [], systems: [], unavailable: [] };
+  let item = { ...pkg(), components: ["Intake", "Main LV board"] };
+  for (const action of ["diagram", "calculation"]) item = run(action, { item, evidence, narrative: { text: `${action} text` } }, "me").item;
+  assert.equal(item.draft.text.match(/Sources:/g).length, 1);
+  assert.match(item.draft.text, /diagram text/);
+  assert.match(item.draft.text, /calculation text/);
+});
+
+test("a new request goes to the client's open package, not to issued work", () => {
+  const items = [
+    { key: "INFRA-5", kind: "package", client: "Harbourline Airport Group", status: "issued" },
+    { key: "INFRA-1", kind: "pursuit", client: "Harbourline Airport Group", status: "draft" },
+    { key: "INFRA-9", kind: "package", client: "Harbourline Airport Group", status: "draft" },
+  ];
+  assert.equal(requestTarget({ summary: "Harbourline Airport Group: baggage hall loads", description: "" }, items).key, "INFRA-9");
+  assert.equal(requestTarget({ summary: "Unrelated question", description: "" }, items), null);
+  assert.match(requestNotice({ key: "RFI-4", summary: "Loads" }, items[2]), /cannot be issued/);
+});
