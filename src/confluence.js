@@ -81,3 +81,26 @@ async function pagesFor({ client, titles = [], spaceKey }) {
   const unique = [...new Map(found.map((page) => [page.id, page])).values()].slice(0, 5);
   return Promise.all(unique.map(async (page) => ({ ...page, text: (await readPage(page.id)).slice(0, 12000) })));
 }
+
+async function changedSince(spaceKey, since) {
+  return search(`type = page AND space = "${String(spaceKey).replace(/["\\]/g, "")}" AND lastmodified >= "${since}" ORDER BY lastmodified DESC`, 25);
+}
+
+const escape = (value) => String(value ?? "").replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
+
+async function createTransmittal(spaceId, { title, rows, draft }) {
+  const value = [
+    "<table><tbody>",
+    ...rows.map(([name, text]) => `<tr><th><p>${escape(name)}</p></th><td><p>${escape(text)}</p></td></tr>`),
+    "</tbody></table>",
+    "<h2>Issued package, as approved by the engineer</h2>",
+    ...String(draft || "").split(/\n{2,}/).map((block) => `<p>${block.split("\n").map(escape).join("<br/>")}</p>`),
+  ].join("");
+  const body = await call(route`/wiki/api/v2/pages`, {
+    method: "POST",
+    body: { spaceId: String(spaceId), status: "current", title, body: { representation: "storage", value } },
+  });
+  return { id: body.id, title: body.title, url: `${body._links?.base || ""}${body._links?.webui || ""}` };
+}
+
+module.exports = { spaces, getPage, pagesFor, changedSince, createTransmittal, plain, tableRows };
