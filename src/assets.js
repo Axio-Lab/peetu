@@ -53,3 +53,20 @@ function toObject(object, names) {
     url: `${origin(object._links?.self)}/jira/assets/object/${object.id}`,
   };
 }
+
+// Only exact names from the Systems line count, so a loose match never stands in for the asset meant.
+async function systemsFor(names) {
+  const wanted = [...new Set(names.map((name) => String(name).trim()).filter(Boolean))].slice(0, 10);
+  if (!wanted.length) return [];
+  const result = await search(`Name IN (${wanted.map(quoted).join(", ")})`);
+  const attributeNames = new Map((result.objectTypeAttributes || []).map((attribute) => [String(attribute.id), attribute.name || ""]));
+  const found = (result.values || []).map((object) => toObject(object, attributeNames));
+  return wanted.flatMap((name) => found.filter((object) => object.name.toLowerCase() === name.toLowerCase()).slice(0, 1));
+}
+
+async function count() {
+  const result = await search("Name IS NOT EMPTY", 1);
+  return Number(result.total ?? (result.values || []).length);
+}
+
+module.exports = { systemsFor, count, quoted, toObject };
