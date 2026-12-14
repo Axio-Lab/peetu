@@ -133,3 +133,28 @@ async function audience(projectKey, connectionId) {
   await kvs.set(cacheKey, { ids, connectionId, at: Date.now() });
   return ids;
 }
+
+const clip = (text, max) => {
+  const value = String(text || "").replace(/\s+\n/g, "\n").trim();
+  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+};
+
+// Plain text a person or Rovo can read without opening Peetu.
+function recordText(item) {
+  const parts = item.drafts || {};
+  const lines = [
+    `Peetu engineering record for ${item.key}: ${item.scope || item.summary}`,
+    `Client: ${item.client}`,
+    `Status: ${STATUS_TEXT[item.status] || item.status}.`,
+    item.engineer?.name ? `Reviewing engineer: ${item.engineer.name}.` : "",
+    item.status === "approved" || item.status === "issued" ? `Approved by ${item.engineer?.name || "the reviewing engineer"}.` : "",
+    item.transmittal?.url ? `Transmittal: ${item.transmittal.url}` : "",
+    item.method ? `Method: ${item.method}` : "",
+    Object.keys(item.inputs || {}).length ? `Inputs on the work item: ${Object.entries(item.inputs).map(([name, value]) => `${name} ${value}`).join(", ")}.` : "",
+    item.systems?.length ? `Client assets: ${item.systems.join(", ")}.` : "",
+    `Drafted parts: ${Object.keys(parts).join(", ") || "none"}.`,
+    "",
+    item.draft?.text || "",
+  ];
+  return lines.filter((line, index) => line || lines[index - 1]).join("\n");
+}
