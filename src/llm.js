@@ -23,3 +23,35 @@ const SYSTEMS = {
   calculation:
     "You are Peetu Calculation. Write one or two plain sentences for the engineer on what the result means and what to check. Peetu adds the method, the inputs, the steps, the result, the conflicts, and the sources below your text, so do not list or repeat them, and do not use headings or labels. Use the figures you are given. Do not change the result. When conflicts are listed, say which one matters most and why. Reply with JSON only, no markdown: {\"text\":\"\"}",
 };
+
+// Models sometimes put real line breaks inside a JSON string, which JSON.parse refuses.
+function escapeBreaks(text) {
+  let inside = false;
+  let escaped = false;
+  let out = "";
+  for (const character of text) {
+    if (inside && !escaped && character === "\n") out += "\\n";
+    else if (inside && !escaped && character === "\r") out += "";
+    else if (inside && !escaped && character === "\t") out += "\\t";
+    else out += character;
+    if (character === '"' && !escaped) inside = !inside;
+    escaped = inside && character === "\\" && !escaped;
+  }
+  return out;
+}
+
+function parseJson(text) {
+  const cleaned = escapeBreaks(String(text || "").trim()).replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.search(/[{[]/);
+    const end = Math.max(cleaned.lastIndexOf("}"), cleaned.lastIndexOf("]"));
+    if (start < 0 || end <= start) return undefined;
+    try {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    } catch {
+      return undefined;
+    }
+  }
+}
