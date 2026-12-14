@@ -189,3 +189,34 @@ function recordObject(item, { site, viewers }) {
   if (updater) object.lastUpdatedBy = { accountId: updater, externalId: updater };
   return object;
 }
+
+async function recordStatus(patch) {
+  const status = (await kvs.get(STATUS)) || { accepted: 0, rejected: 0, errors: [] };
+  const next = {
+    ...status,
+    ...patch,
+    accepted: (status.accepted || 0) + (patch.accepted || 0),
+    rejected: (status.rejected || 0) + (patch.rejected || 0),
+    errors: [...(patch.errors || []), ...(status.errors || [])].slice(0, 5),
+    at: new Date().toISOString(),
+  };
+  await kvs.set(STATUS, next);
+  return next;
+}
+
+async function pushObjects(connectionId, objects) {
+  let accepted = 0;
+  let rejected = 0;
+  const errors = [];
+  for (let index = 0; index < objects.length; index += BATCH) {
+    const batch = objects.slice(index, index + BATCH);
+    const response = await twg.setObjects({ connectionId, objects: batch });
+    const refused = response.results?.rejected || [];
+    accepted += response.results?.accepted?.length ?? (response.success ? batch.length - refused.length : 0);
+    rejected += refused.length;
+    if (!response.success) errors.push(response.error || "Teamwork Graph refused the batch.");
+    for (const entry of refused.slice(0, 3)) errors.push(`${JSON.stringify(entry.key?.entityId || {})}: ${(entry.errors || []).map((error) => error.message).join("; ")}`);
+    if (!response.success || refused.length) console.error("graph setObjects problem", { accepted, rejected: refused.length, error: response.error });
+  }
+  return { accepted, rejected, errors };
+}
