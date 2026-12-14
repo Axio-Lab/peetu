@@ -220,3 +220,28 @@ async function pushObjects(connectionId, objects) {
   }
   return { accepted, rejected, errors };
 }
+
+// Only work Peetu has drafted is published. A work item with no draft has nothing Peetu wrote.
+async function syncProject(projectKey, onlyKeys) {
+  const current = await connection();
+  if (!current?.connectionId) return { projectKey, skipped: "not connected" };
+  const lib = await import("./engine.mjs");
+  const issues = await jira.searchPeetuIssues(projectKey);
+  const chosen = onlyKeys ? issues.filter((issue) => onlyKeys.includes(issue.key)) : issues;
+  const reviews = await store.readReviews(chosen.map((issue) => issue.key));
+  const items = chosen.map((issue) => store.withReview(lib.parseWorkItem(issue), reviews[issue.key])).filter((item) => item.draft?.text);
+  if (!items.length) return { projectKey, sent: 0, accepted: 0, rejected: 0 };
+  const viewers = await audience(projectKey, current.connectionId);
+  if (!viewers.length) {
+    await recordStatus({ errors: [`${projectKey}: no one can browse this project, so nothing was published.`] });
+    return { projectKey, skipped: "no audience" };
+  }
+  const site = await siteUrl();
+  const objects = items.map((item) => recordObject(item, { site, viewers }));
+  const pushed = await pushObjects(current.connectionId, objects);
+  await recordStatus({ ...pushed, errors: pushed.errors.map((error) => `${projectKey}: ${error}`), ...(pushed.accepted ? { lastObjectId: objects[objects.length - 1].id } : {}) });
+  return { projectKey, sent: objects.length, ...pushed };
+}
+
+async function workspaceProjects() {
+  const { WhereConditions } = require("@forge/kvs");
