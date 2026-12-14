@@ -27,3 +27,33 @@ async function query(text, variables) {
   if (!body.data && body.errors?.length) throw new Error(body.errors[0].message);
   return body;
 }
+
+const nodes = (connection) => (connection?.edges || []).map((edge) => edge?.node).filter(Boolean);
+
+function workItemAri(cloudId, issueId) {
+  return `ari:cloud:jira:${cloudId}:issue/${issueId}`;
+}
+
+function pageAri(cloudId, pageId) {
+  return `ari:cloud:confluence:${cloudId}:page/${pageId}`;
+}
+
+// Curated queries, run as the person so every row is one they can already see.
+function contextQuery(pages) {
+  const people = pages
+    .map(
+      (_, index) => `
+    p${index}c: confluencePageContributors(id: $p${index}, first: 10) { edges { node { ... on AtlassianUser { accountId name } } } }
+    p${index}o: confluencePageOwners(id: $p${index}, first: 5) { edges { node { ... on AtlassianUser { accountId name } } } }`,
+    )
+    .join("");
+  const args = pages.map((_, index) => `, $p${index}: ID!`).join("");
+  return `query peetu_packageContext($item: ID!${args}) {
+    linked: jiraWorkItemHierarchy(id: $item, first: 25) {
+      edges { node { ... on JiraWorkItem { key summary webUrl status { name } issueType { name } } } }
+    }
+    goals: jiraWorkItemGoals(id: $item, first: 10) {
+      edges { node { ... on AtlassianGoal { key name url } } }
+    }${people}
+  }`;
+}
