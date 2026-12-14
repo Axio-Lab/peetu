@@ -245,3 +245,30 @@ async function syncProject(projectKey, onlyKeys) {
 
 async function workspaceProjects() {
   const { WhereConditions } = require("@forge/kvs");
+  const keys = [];
+  let cursor;
+  do {
+    let rows = kvs.query().where("key", WhereConditions.beginsWith("peetu-workspace:")).limit(100);
+    if (cursor) rows = rows.cursor(cursor);
+    const page = await rows.getMany();
+    keys.push(...page.results.map((row) => row.key.slice("peetu-workspace:".length)));
+    cursor = page.nextCursor;
+  } while (cursor);
+  return keys;
+}
+
+async function syncAll() {
+  return runAsApp(async () => {
+    const results = [];
+    for (const projectKey of await workspaceProjects()) {
+      try {
+        results.push(await syncProject(projectKey));
+      } catch (error) {
+        console.error("graph sync failed", projectKey, error.message);
+        await recordStatus({ errors: [`${projectKey}: ${error.message}`] });
+      }
+    }
+    await recordStatus({ lastFullSyncAt: new Date().toISOString(), projects: results.length });
+    return results;
+  });
+}
