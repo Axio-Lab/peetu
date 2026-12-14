@@ -57,3 +57,28 @@ function contextQuery(pages) {
     }${people}
   }`;
 }
+
+function readContext(body, pages, ownKey) {
+  const data = body.data || {};
+  const linked = nodes(data.linked)
+    .filter((node) => node.key && node.key !== ownKey)
+    .map((node) => ({ key: node.key, summary: node.summary || "", status: node.status?.name || "", type: node.issueType?.name || "", url: node.webUrl || "" }));
+  const goals = nodes(data.goals).map((goal) => ({ key: goal.key || "", name: goal.name || goal.key || "Goal", url: goal.url || "" }));
+  const people = new Map();
+  pages.forEach((page, index) => {
+    const add = (user, role) => {
+      if (!user?.accountId) return;
+      const person = people.get(user.accountId) || { accountId: user.accountId, name: user.name || "Someone", pages: [], owns: [] };
+      if (!person.pages.includes(page.title)) person.pages.push(page.title);
+      if (role === "owner" && !person.owns.includes(page.title)) person.owns.push(page.title);
+      people.set(user.accountId, person);
+    };
+    for (const user of nodes(data[`p${index}o`])) add(user, "owner");
+    for (const user of nodes(data[`p${index}c`])) add(user, "contributor");
+  });
+  // A missing node and a passing outage say nothing the reader can act on, so they go to the log, not the page.
+  const passing = (error) => error.extensions?.classification === "NullValueInNonNullableField" || /temporarily unavailable|retry after/i.test(error.message || "");
+  for (const error of (body.errors || []).filter(passing)) console.warn(`Teamwork Graph: ${error.message}`);
+  const errors = (body.errors || []).filter((error) => !passing(error)).map((error) => error.message);
+  return { linked, goals, people: [...people.values()].sort((a, b) => b.owns.length - a.owns.length || b.pages.length - a.pages.length).slice(0, 6), errors: [...new Set(errors)].slice(0, 2) };
+}
