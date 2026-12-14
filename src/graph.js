@@ -297,3 +297,28 @@ async function onConnectionChange(request) {
   }
   if (!connectionId) return { success: false, message: "Teamwork Graph did not send a connection id." };
   const existing = await connection();
+  const rootTaskId = existing?.connectionId === connectionId && existing.rootTaskId ? existing.rootTaskId : crypto.randomUUID();
+  await kvs.set(CONNECTION, { connectionId, name: body.name || "Peetu", rootTaskId, connectedAt: new Date().toISOString() });
+  await kvs.set(`peetu-graph:task:${rootTaskId}`, { connectionId, createdAt: new Date().toISOString() });
+  const scheduled = await twg.scheduleOrUpdateTask({
+    connectionId,
+    task: { taskId: rootTaskId, taskType: types.FORGE_TASK_TYPES.ENTITY_INGESTION_FULL },
+    scheduleInterval: { value: 1, timeUnit: "days" },
+  });
+  if (scheduled?.error) console.error("graph refresh not scheduled", scheduled.error);
+  try {
+    await syncAll();
+  } catch (error) {
+    console.error("first graph sync failed", error.message);
+  }
+  return { success: true };
+}
+
+async function runTask(request) {
+  const { taskId, scanId, taskExecutionId, connectionId } = request || {};
+  const report = (status, failureReason) => twg.updateTaskStatus({ scanId, taskExecutionId, connectionId, status, ...(failureReason ? { failureReason } : {}), task: { taskId } });
+  const info = taskId ? await kvs.get(`peetu-graph:task:${taskId}`) : null;
+  if (!info) {
+    await report("failure", "ENTITY_NOT_FOUND");
+    return { success: false, message: "Task not found." };
+  }
