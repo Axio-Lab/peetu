@@ -82,3 +82,29 @@ function readContext(body, pages, ownKey) {
   const errors = (body.errors || []).filter((error) => !passing(error)).map((error) => error.message);
   return { linked, goals, people: [...people.values()].sort((a, b) => b.owns.length - a.owns.length || b.pages.length - a.pages.length).slice(0, 6), errors: [...new Set(errors)].slice(0, 2) };
 }
+
+async function packageContext({ cloudId, issueId, key, pages = [] }) {
+  if (!cloudId || !issueId) throw new Error("Peetu does not know this site's id yet.");
+  const sources = pages.filter((page) => page.id).slice(0, 5);
+  const variables = { item: workItemAri(cloudId, issueId) };
+  sources.forEach((page, index) => {
+    variables[`p${index}`] = pageAri(cloudId, page.id);
+  });
+  return readContext(await query(contextQuery(sources), variables), sources, key);
+}
+
+async function ping() {
+  const body = await query(`query peetu_ping { echo(myString: "peetu") }`);
+  return body.data?.echo === "peetu";
+}
+
+// ---------- writing to the graph ----------
+
+const connection = () => kvs.get(CONNECTION);
+
+async function siteUrl() {
+  const info = await jira.call(undefined, route`/rest/api/3/serverInfo`);
+  return String(info.baseUrl || "").replace(/\/$/, "");
+}
+
+// The graph honours a USER principal only after the account is mapped, so each viewer is mapped first.
