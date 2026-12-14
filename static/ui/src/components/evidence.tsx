@@ -27,3 +27,28 @@ export function EvidencePanel({ issueKey }: { issueKey: string }) {
   const { workspace } = useWork();
   const [found, setFound] = useState<{ key: string; evidence?: Evidence; error?: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancel = false;
+    setFound(null);
+    readEvidence(issueKey)
+      .then((evidence) => !cancel && setFound({ key: issueKey, evidence }))
+      .catch((error: Error) => !cancel && setFound({ key: issueKey, error: error.message }));
+    return () => {
+      cancel = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [issueKey, attempt, workspace]);
+
+  const evidence = found?.evidence;
+  return (
+    <Card className="flex flex-col gap-4 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-medium">What Peetu reads</h2>
+        <Button variant="secondary" disabled={!found} onClick={() => setAttempt((current) => current + 1)}>
+          Read again
+        </Button>
+      </div>
+      {!found ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Spinner /> Reading the connected products.
