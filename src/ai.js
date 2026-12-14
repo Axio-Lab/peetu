@@ -82,3 +82,36 @@ async function removeProviderKey(providerId) {
   await kvs.set(HINTS_KEY, hints);
   return publicSettings();
 }
+
+function messageText(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.map((part) => (typeof part === "string" ? part : part?.text || "")).join("");
+}
+
+async function postJson(url, headers, body, label) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  let response;
+  try {
+    response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: controller.signal });
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error(`${label} did not answer within 20 seconds.`);
+    throw new Error(`${label} could not be reached.`);
+  } finally {
+    clearTimeout(timer);
+  }
+  const text = await response.text();
+  let parsed = {};
+  try {
+    parsed = text ? JSON.parse(text) : {};
+  } catch {
+    parsed = {};
+  }
+  if (!response.ok) {
+    const message = parsed.error?.message || text.slice(0, 240) || `status ${response.status}`;
+    if (response.status === 401 || response.status === 403) throw new Error(`The ${label} API key was rejected. Update it in Settings.`);
+    throw new Error(`${label} error: ${message}`);
+  }
+  return parsed;
+}
