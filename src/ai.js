@@ -147,3 +147,28 @@ async function askGemini(apiKey, model, system, prompt) {
   );
   return (body.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("");
 }
+
+async function askAnthropic(apiKey, model, system, prompt) {
+  const body = await postJson(
+    "https://api.anthropic.com/v1/messages",
+    { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+    { model, max_tokens: 4096, system, messages: [{ role: "user", content: prompt }] },
+    "Anthropic",
+  );
+  return messageText(body.content);
+}
+
+async function askChat(url, apiKey, model, system, prompt, label, extraHeaders, tokenField = "max_completion_tokens") {
+  const request = {
+    model,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: prompt },
+    ],
+  };
+  request[tokenField] = 4096;
+  const body = await postJson(url, { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`, ...(extraHeaders || {}) }, request, label);
+  return messageText(body.choices?.[0]?.message?.content);
+}
+
+async function ask(system, prompt) {
