@@ -55,3 +55,28 @@ function parseJson(text) {
     }
   }
 }
+
+// The data's own keys that read as code (pageOwners, linkedWork), at any depth.
+function dataKeys(value, found = new Set()) {
+  if (Array.isArray(value)) value.forEach((item) => dataKeys(item, found));
+  else if (value && typeof value === "object") {
+    for (const [key, inner] of Object.entries(value)) {
+      if (/[a-z][A-Z]/.test(key)) found.add(key);
+      dataKeys(inner, found);
+    }
+  }
+  return found;
+}
+
+function leaksKey(parsed, keys) {
+  const text = JSON.stringify(parsed);
+  return [...keys, "sourceAuthors"].some((key) => new RegExp(`\\b${key}\\b`).test(text));
+}
+
+async function writeDraft(action, evidence) {
+  const system = SYSTEMS[action];
+  if (!system) throw new Error("Peetu does not know that action.");
+  const ai = require("./ai");
+  const ask = (note = "") => ai.ask(`${system}\n\n${DATA_RULES}${note}`, `<data source="${action}">\n${JSON.stringify(evidence).slice(0, 60000)}\n</data>`);
+  const started = Date.now();
+  let parsed = parseJson(await ask());
