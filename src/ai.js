@@ -172,3 +172,18 @@ async function askChat(url, apiKey, model, system, prompt, label, extraHeaders, 
 }
 
 async function ask(system, prompt) {
+  const stored = await read(SETTINGS_KEY, {});
+  const provider = providerById(stored.provider);
+  if (provider.hosted) return askHosted(system, prompt);
+  const apiKey = await getSecret(provider.secret);
+  if (!apiKey) throw new Error(`Add a ${provider.label} API key in Settings.`);
+  if (provider.id === "gemini") return askGemini(apiKey, provider.model, system, prompt);
+  if (provider.id === "anthropic") return askAnthropic(apiKey, provider.model, system, prompt);
+  if (provider.id === "grok") return askChat("https://api.x.ai/v1/chat/completions", apiKey, provider.model, system, prompt, "Grok", undefined, "max_tokens");
+  if (provider.id === "openrouter") {
+    return askChat("https://openrouter.ai/api/v1/chat/completions", apiKey, provider.model, system, prompt, "OpenRouter", { "X-Title": "Peetu" }, "max_tokens");
+  }
+  return askChat("https://api.openai.com/v1/chat/completions", apiKey, provider.model, system, prompt, "OpenAI");
+}
+
+module.exports = { publicSettings, saveProvider, setProviderKey, removeProviderKey, ask, PROVIDERS };
