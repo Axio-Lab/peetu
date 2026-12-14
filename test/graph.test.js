@@ -25,3 +25,21 @@ test("the context query names one variable per page and an operation name the gr
   assert.match(text, /query peetu_packageContext\(\$item: ID!, \$p0: ID!, \$p1: ID!\)/);
   assert.match(text, /confluencePageOwners\(id: \$p1/);
 });
+
+test("a record names the status, the approving engineer, and is visible only to the project's people", () => {
+  const item = { key: "INFRA-6", kind: "package", client: "Pennine Rail", scope: "Calder pumping", status: "approved", engineer: { id: "e1", name: "Ada" }, submittedBy: "s1", decidedBy: "e1", inputs: { efficiency: 0.7 }, systems: ["Calder cutting pumping station"], drafts: { calculation: {} }, draft: { text: "Result: 74 kW" }, linked: [{ key: "RFI-5" }] };
+  assert.match(recordText(item), /Approved by Ada\./);
+  assert.match(recordText(item), /Result: 74 kW/);
+  const object = recordObject(item, { site: "https://x.atlassian.net", viewers: ["v1", "v2"] });
+  assert.strictEqual(object.id, "peetu-record-INFRA-6");
+  assert.deepStrictEqual(object.associations.set[0].values, ["INFRA-6", "RFI-5"]);
+  assert.deepStrictEqual(object.permissions[0].accessControls[0].principals.map((p) => p.id), ["v1", "v2"]);
+  assert.strictEqual(object.owners[0].accountId, "e1");
+  assert.strictEqual(object.url, "https://x.atlassian.net/browse/INFRA-6?peetu=record");
+});
+
+test("readContext keeps a passing graph outage off the page", () => {
+  const { readContext } = require("../src/graph");
+  const result = readContext({ data: {}, errors: [{ message: "Permission checks are temporarily unavailable. Please retry after a short delay." }, { message: "Scope missing" }] }, [], "INFRA-8");
+  assert.deepStrictEqual(result.errors, ["Scope missing"]);
+});
