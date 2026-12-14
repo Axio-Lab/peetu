@@ -272,3 +272,28 @@ async function syncAll() {
     return results;
   });
 }
+
+// Called after a draft or a review decision. Publishing never blocks the engineer's work.
+async function publish(issueKey) {
+  try {
+    if (!(await connection())?.connectionId) return null;
+    return await runAsApp(() => syncProject(String(issueKey).split("-")[0], [issueKey]));
+  } catch (error) {
+    console.warn("graph publish skipped", issueKey, error.message);
+    await recordStatus({ errors: [`${issueKey}: ${error.message}`] }).catch(() => {});
+    return null;
+  }
+}
+
+// ---------- connection lifecycle ----------
+
+async function onConnectionChange(request) {
+  const body = request?.body || request || {};
+  const connectionId = body.connectionId || "";
+  if (body.action === "DELETED") {
+    await kvs.delete(CONNECTION);
+    await kvs.delete(STATUS);
+    return { success: true };
+  }
+  if (!connectionId) return { success: false, message: "Teamwork Graph did not send a connection id." };
+  const existing = await connection();
