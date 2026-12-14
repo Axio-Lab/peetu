@@ -52,3 +52,28 @@ export function EvidencePanel({ issueKey }: { issueKey: string }) {
       {!found ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner /> Reading the connected products.
+        </p>
+      ) : null}
+      {found?.error ? <p className="text-sm text-destructive">{found.error}</p> : null}
+      {evidence?.conflicts.length ? (
+        <div className="rounded-md bg-secondary p-4 text-sm" role="alert">
+          <p className="font-medium">Inputs that differ from the pages</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {evidence.conflicts.map((row) => (
+              <li key={`${row.input}-${row.page}`}>
+                {row.input} is <span className="rev font-mono">{String(row.used)}</span> on the work item and <span className="font-mono">{String(row.written)}</span> in {row.page}.
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {evidence ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Group title="Confluence" empty={workspace.spaceKey ? "No page names this client." : "Choose a space in Settings."}>
+            {evidence.pages.map((page) => (
+              <li key={page.id}>
+                <OpenLink url={page.url}>{page.title}</OpenLink>
+              </li>
+            ))}
+          </Group>
+          <Group title="Client requests" empty={workspace.serviceProject ? "No open request names this client." : "Choose a service project in Settings."}>
