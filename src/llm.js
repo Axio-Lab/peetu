@@ -80,3 +80,25 @@ async function writeDraft(action, evidence) {
   const ask = (note = "") => ai.ask(`${system}\n\n${DATA_RULES}${note}`, `<data source="${action}">\n${JSON.stringify(evidence).slice(0, 60000)}\n</data>`);
   const started = Date.now();
   let parsed = parseJson(await ask());
+  // One more try, only while the 25 second limit still leaves room for it: when the reply
+  // could not be read, or when it names one of the data's keys to the reader.
+  const keys = dataKeys(evidence);
+  if ((!parsed || leaksKey(parsed, keys)) && Date.now() - started < 8000) parsed = parseJson(await ask(parsed ? " Your last draft named a field of the data. Rewrite it without any field names." : "")) || parsed;
+  if (!parsed) throw new Error("The agent returned a draft Peetu could not read.");
+  if (action === "screen") {
+    const items = Array.isArray(parsed.items) ? parsed.items : [];
+    const byId = {};
+    for (const item of items) {
+      const text = String(item.text || "").trim();
+      if (item.id && text) byId[item.id] = text;
+    }
+    const missing = (evidence.rows || []).filter((row) => !byId[row.id]).map((row) => row.id);
+    if (missing.length) throw new Error(`The agent did not write ${missing.join(", ")}.`);
+    return { byId };
+  }
+  const text = String(parsed.text || "").trim();
+  if (!text) throw new Error("The agent did not write the draft.");
+  return { text };
+}
+
+module.exports = { writeDraft, parseJson, leaksKey, dataKeys, MODEL };
