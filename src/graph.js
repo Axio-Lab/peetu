@@ -322,3 +322,33 @@ async function runTask(request) {
     await report("failure", "ENTITY_NOT_FOUND");
     return { success: false, message: "Task not found." };
   }
+  if (info.lastScanId === scanId) {
+    await report("success");
+    return { success: true, message: "Already ran for this scan." };
+  }
+  try {
+    const results = await syncAll();
+    await kvs.set(`peetu-graph:task:${taskId}`, { ...info, lastScanId: scanId, lastRunAt: new Date().toISOString() });
+    await report("success");
+    return { success: true, message: `Published ${results.reduce((sum, row) => sum + (row.accepted || 0), 0)} records.` };
+  } catch (error) {
+    console.error("graph task failed", error.message);
+    await report("failure", "RETRYABLE_ERROR");
+    return { success: false, message: error.message };
+  }
+}
+
+async function status() {
+  const [current, last] = await Promise.all([connection(), kvs.get(STATUS)]);
+  let index = null;
+  if (current?.connectionId && last?.lastObjectId) {
+    try {
+      index = await twg.getObjectIndexStatusByExternalId({ objectType: DOCUMENT, externalId: last.lastObjectId, connectionId: current.connectionId });
+    } catch (error) {
+      index = { success: false, error: error.message };
+    }
+  }
+  return { connected: Boolean(current?.connectionId), connectedAt: current?.connectedAt || "", ...(last || {}), index };
+}
+
+module.exports = { packageContext, contextQuery, readContext, ping, publish, syncAll, onConnectionChange, runTask, status, recordText, recordObject };
