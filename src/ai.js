@@ -115,3 +115,35 @@ async function postJson(url, headers, body, label) {
   }
   return parsed;
 }
+
+async function askHosted(system, prompt) {
+  const { chat } = require("@forge/llm");
+  let response;
+  try {
+    response = await chat({
+      model: MODEL,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: prompt },
+      ],
+      max_completion_tokens: 4096,
+    });
+  } catch (error) {
+    throw new Error(`Atlassian AI error: ${error.context?.responseText || error.message}`);
+  }
+  return messageText(response.choices?.[0]?.message?.content);
+}
+
+async function askGemini(apiKey, model, system, prompt) {
+  const body = await postJson(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    {
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 8192, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 1024 } },
+    },
+    "Gemini",
+  );
+  return (body.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("");
+}
