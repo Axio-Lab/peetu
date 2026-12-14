@@ -108,3 +108,28 @@ async function siteUrl() {
 }
 
 // The graph honours a USER principal only after the account is mapped, so each viewer is mapped first.
+async function mapViewers(connectionId, ids) {
+  const now = Date.now();
+  for (let index = 0; index < ids.length; index += BATCH) {
+    const directMappings = ids.slice(index, index + BATCH).map((accountId) => ({ externalId: accountId, accountId, updateSequenceNumber: now, updatedAt: now }));
+    const response = await twg.mapUsers({ connectionId, directMappings });
+    if (!response.success) throw new Error(response.error || "Teamwork Graph did not map the project's people.");
+  }
+}
+
+// A record is visible only to people who can browse its project in Jira.
+async function audience(projectKey, connectionId) {
+  const cacheKey = `peetu-graph:audience:${projectKey}`;
+  const cached = await kvs.get(cacheKey);
+  if (cached && cached.connectionId === connectionId && Date.now() - cached.at < AUDIENCE_TTL) return cached.ids;
+  const ids = [];
+  for (let startAt = 0; startAt < 2000; startAt += 1000) {
+    const users = await jira.call(undefined, route`/rest/api/3/user/permission/search?projectKey=${projectKey}&permissions=BROWSE_PROJECTS&maxResults=1000&startAt=${startAt}`);
+    const page = Array.isArray(users) ? users : [];
+    for (const user of page) if (user.accountType === "atlassian" && user.active !== false) ids.push(user.accountId);
+    if (page.length < 1000) break;
+  }
+  await mapViewers(connectionId, ids);
+  await kvs.set(cacheKey, { ids, connectionId, at: Date.now() });
+  return ids;
+}
