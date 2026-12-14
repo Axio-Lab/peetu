@@ -158,3 +158,34 @@ function recordText(item) {
   ];
   return lines.filter((line, index) => line || lines[index - 1]).join("\n");
 }
+
+function recordObject(item, { site, viewers }) {
+  const at = new Date().toISOString();
+  const kinds = Object.keys(item.drafts || {});
+  const status = STATUS_TEXT[item.status] || item.status;
+  const keys = [...new Set([item.key, ...(item.linked || []).map((entry) => entry.key)])].filter(Boolean).slice(0, 50);
+  const object = {
+    schemaVersion: "1.0",
+    id: `peetu-record-${item.key}`,
+    updateSequenceNumber: Date.now(),
+    displayName: clip(`${item.key} ${item.scope || item.summary}: ${status}`, 250),
+    description: clip(`${item.client}. ${kinds.join(", ") || "No drafts"}. ${status}${item.engineer?.name ? `, ${item.engineer.name}` : ""}.`, 500),
+    url: `${site}/browse/${item.key}?peetu=record`,
+    createdAt: at,
+    lastUpdatedAt: at,
+    permissions: [{ accessControls: [{ principals: viewers.map((accountId) => ({ type: "USER", id: accountId })) }] }],
+    associations: { lastUpdatedAt: at, set: [{ associationType: "issueIdOrKeys", values: keys }] },
+    [DOCUMENT]: {
+      type: { category: "DOCUMENT", mimeType: "text/plain", fileExtension: "txt" },
+      content: { mimeType: "text/plain", text: clip(recordText(item), 30000) },
+      labels: ["peetu", item.kind, item.status, ...kinds].filter(Boolean),
+    },
+  };
+  if (item.engineer?.id) {
+    object.owners = [{ accountId: item.engineer.id, externalId: item.engineer.id }];
+  }
+  if (item.submittedBy) object.createdBy = { accountId: item.submittedBy, externalId: item.submittedBy };
+  const updater = item.issuedBy || item.decidedBy;
+  if (updater) object.lastUpdatedBy = { accountId: updater, externalId: updater };
+  return object;
+}
