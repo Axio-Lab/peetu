@@ -48,3 +48,28 @@ modules:
         projectKey:
           title: Project key
           type: string
+          required: true
+          description: Jira project that holds the pursuits.
+    - key: assess-bid
+      name: Assess a bid
+      function: rovo-action
+      actionVerb: GET
+      description: Write a go or no-go for a tender, with the checklist and the reason. This is a draft for an engineer.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Tender work item.
+    - key: prepare-brief
+      name: Prepare a meeting brief
+      function: rovo-action
+      actionVerb: GET
+      description: Post the account status, the open items, and what to raise before a client meeting.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Package or account work item.
+    - key: monitor-accounts
