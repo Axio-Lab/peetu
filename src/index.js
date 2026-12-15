@@ -103,3 +103,28 @@ async function saveWorkspace({ projectKey, changes }) {
 }
 
 async function connections(_, context) {
+  const check = async (id, work) => {
+    try {
+      return { id, ok: true, ...(await work()) };
+    } catch (error) {
+      return { id, ok: false, detail: message(error, "No answer."), options: [] };
+    }
+  };
+  return Promise.all([
+    check("jira", async () => ({ detail: `${(await jira.listProjects()).length} projects` })),
+    check("confluence", async () => {
+      const options = await confluence.spaces();
+      return { detail: `${options.length} spaces`, options };
+    }),
+    check("service", async () => {
+      const options = await service.desks();
+      return { detail: `${options.length} service projects`, options };
+    }),
+    check("discovery", async () => {
+      const options = (await jira.listProjects()).filter((project) => project.type === "product_discovery");
+      if (!options.length) throw new Error("No discovery projects on this site.");
+      return { detail: `${options.length} discovery projects`, options };
+    }),
+    check("graph", async () => {
+      await graph.ping();
+      const state = await graph.status();
