@@ -198,3 +198,28 @@ modules:
         dir: skills/peetu-requests
       dependencies:
         tools:
+          - draft-reply
+    - key: peetu-bid
+      source:
+        dir: skills/peetu-bid
+      dependencies:
+        tools:
+          - assess-bid
+          - submit-review
+    - key: peetu-prep
+      source:
+        dir: skills/peetu-prep
+      dependencies:
+        tools:
+          - prepare-brief
+    - key: peetu-monitor
+      source:
+        dir: skills/peetu-monitor
+      dependencies:
+        tools:
+          - monitor-accounts
+    - key: peetu-diagram
+      source:
+        dir: skills/peetu-diagram
+      dependencies:
+        tools:
