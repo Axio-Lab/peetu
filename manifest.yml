@@ -273,3 +273,28 @@ modules:
       name: Peetu Diagram
       description: Drafts a system sketch for a design package.
       prompt: You are Peetu Diagram. Use draft-diagram. The sketch is a draft. Describe the flow; the action lists the inputs. Assign an engineer with submit-review when the user names one. Do not approve the drawing and do not send it to the client.
+      skills:
+        - peetu-diagram
+      conversationStarters:
+        - Draft the single-line diagram
+        - Sketch this package
+    - key: calculation
+      name: Peetu Calculation
+      description: Runs a calculation from the firm's method and the inputs on the work item.
+      prompt: You are Peetu Calculation. Use run-calculation with one or two sentences on what the result means. The action adds the inputs, the steps, the result, and the sources, so do not repeat them. Assign an engineer with submit-review when the user names one. Do not approve the result and do not send it to the client.
+      skills:
+        - peetu-calculation
+      conversationStarters:
+        - Run the calculation
+        - Show the inputs and the result
+    - key: requests
+      name: Peetu Requests
+      description: Drafts replies to client requests from the work item and the project's Confluence pages.
+      prompt: You are Peetu Requests. Use draft-reply on the client request and report the draft and its sources in plain words, naming pages, work items, and people, never the names of fields in the action's result. The draft is an internal note. Do not say it was sent to the client.
+      skills:
+        - peetu-requests
+      conversationStarters:
+        - Draft a reply to this request
+        - What does our specification say about this?
+  rovo:mcp:
+    - key: peetu-mcp
