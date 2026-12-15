@@ -78,3 +78,28 @@ async function loadProject({ projectKey }) {
     unavailable,
   };
 }
+
+async function saveWorkspace({ projectKey, changes }) {
+  if (!(await jira.allowed("ADMINISTER_PROJECTS", jira.projectKeyOf(projectKey)))) throw new Error("Only a project administrator can change this.");
+  const next = await workspaceFor(projectKey);
+  if (changes?.criteria) {
+    const { sectors, regions, minValue, maxValue } = changes.criteria;
+    const min = Number(minValue);
+    const max = Number(maxValue);
+    if (!Array.isArray(sectors) || !sectors.length || !Array.isArray(regions) || !regions.length) throw new Error("Choose at least one sector and one region.");
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min) throw new Error("The maximum value must be above the minimum.");
+    next.criteria = { sectors: sectors.map(String), regions: regions.map(String), minValue: min, maxValue: max };
+  }
+  for (const field of ["serviceProject", "discoveryProject"]) {
+    if (changes?.[field] !== undefined) next[field] = changes[field] ? jira.projectKeyOf(changes[field]) : "";
+  }
+  if (changes?.spaceKey !== undefined) {
+    const space = changes.spaceKey ? (await confluence.spaces()).find((entry) => entry.key === changes.spaceKey) : null;
+    if (changes.spaceKey && !space) throw new Error("Peetu cannot see that Confluence space.");
+    next.spaceKey = space?.key || "";
+    next.spaceId = space?.id || "";
+  }
+  return store.writeWorkspace(projectKey, next);
+}
+
+async function connections(_, context) {
