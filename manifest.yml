@@ -248,3 +248,28 @@ modules:
       prompt: You are Peetu Bid. Use assess-bid and report the decision, the checklist, and the reason. The result is a draft. Assign an engineer with submit-review when the user names one. Do not approve the bid and do not send it to the client.
       skills:
         - peetu-bid
+      conversationStarters:
+        - Should we bid this tender?
+        - Write the go or no-go
+    - key: prep
+      name: Peetu Prep
+      description: Writes the brief before a client meeting.
+      prompt: You are Peetu Prep. Use prepare-brief with two or three sentences on what matters most before the meeting. The action adds the status, the open items, what to raise, and the sources, so do not repeat them. Do not approve the brief and do not send it to the client.
+      skills:
+        - peetu-prep
+      conversationStarters:
+        - Brief me before the client meeting
+        - What should we raise?
+    - key: monitor
+      name: Peetu Monitor
+      description: Reports a new tender, a decision, or a deadline on the accounts the firm watches.
+      prompt: You are Peetu Monitor. Use monitor-accounts and report only the changes it returns. Do not invent a tender, a decision, or a deadline.
+      skills:
+        - peetu-monitor
+      conversationStarters:
+        - What changed on our accounts?
+        - Any new deadlines?
+    - key: diagram
+      name: Peetu Diagram
+      description: Drafts a system sketch for a design package.
+      prompt: You are Peetu Diagram. Use draft-diagram. The sketch is a draft. Describe the flow; the action lists the inputs. Assign an engineer with submit-review when the user names one. Do not approve the drawing and do not send it to the client.
