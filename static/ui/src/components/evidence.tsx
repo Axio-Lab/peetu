@@ -127,3 +127,28 @@ function GraphPanel({ graph }: { graph: NonNullable<Evidence["graph"]> }) {
         </h3>
         <p className="text-xs text-muted-foreground">Only what you can already see in Jira and Confluence.</p>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Group title="Who to ask about the sources" empty="The graph names no owner or contributor for these pages.">
+          {graph.people.map((person) => (
+            <li key={person.accountId}>
+              <span className="font-medium">{person.name}</span>
+              <span className="block text-xs text-muted-foreground">
+                {person.owns.length ? "Owns" : "Worked on"} {person.pages.join(" and ")}
+              </span>
+            </li>
+          ))}
+        </Group>
+        <Group title="Linked work and goals" empty="Nothing else is linked to this work item.">
+          {[
+            ...graph.linked.map((entry) => (
+              <li key={entry.key}>
+                <OpenLink url={entry.url || `/browse/${entry.key}`}>
+                  <Key>{entry.key}</Key> {entry.summary}
+                </OpenLink>
+                <span className="block text-xs text-muted-foreground">{[entry.type, entry.status].filter(Boolean).join(", ")}</span>
+              </li>
+            )),
+            ...graph.goals.map((goal) => (
+              <li key={goal.key || goal.name}>
+                <span className="text-muted-foreground">Goal: </span>
+                {goal.url ? <OpenLink url={goal.url}>{goal.name}</OpenLink> : goal.name}
