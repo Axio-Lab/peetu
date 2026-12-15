@@ -298,3 +298,28 @@ modules:
         - What does our specification say about this?
   rovo:mcp:
     - key: peetu-mcp
+      name: Peetu
+      tools:
+        - screen-opportunities
+        - assess-bid
+        - prepare-brief
+        - monitor-accounts
+        - draft-diagram
+        - run-calculation
+        - draft-reply
+        - promote-idea
+        - submit-review
+        - decide-review
+        - issue-package
+  graph:connector:
+    - key: peetu-graph
+      name: Peetu
+      capabilities:
+        replicatesPermissions: true
+        syncFidelity: mirror
+        supportsIncrementalSync: true
+      icons:
+        light: resource:peetu-icon
+        dark: resource:peetu-icon
+      objectTypes:
+        - atlassian:document
