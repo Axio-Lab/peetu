@@ -23,3 +23,28 @@ async function workspaceFor(projectKey) {
   return { serviceProject: "", discoveryProject: "", spaceId: "", spaceKey: "", ...saved, criteria: saved.criteria || lib.DEFAULT_CRITERIA };
 }
 
+async function session() {
+  const [me, projects, settings, isAdmin] = await Promise.all([jira.myself(), jira.listProjects(), ai.publicSettings(), jira.allowed("ADMINISTER")]);
+  return {
+    accountId: me.accountId,
+    name: me.displayName,
+    email: me.emailAddress || "",
+    avatarUrl: me.avatarUrls?.["48x48"] || "",
+    projects,
+    ai: settings,
+    isAdmin,
+  };
+}
+
+async function loadProject({ projectKey }) {
+  const lib = await engine();
+  const [workspace, issues, people, canConfigure] = await Promise.all([
+    workspaceFor(projectKey),
+    jira.searchPeetuIssues(projectKey),
+    jira.assignable(projectKey),
+    jira.allowed("ADMINISTER_PROJECTS", projectKey),
+  ]);
+  const reviews = await store.readReviews(issues.map((issue) => issue.key));
+  const items = issues.map((issue) => store.withReview(lib.parseWorkItem(issue), reviews[issue.key]));
+  const unavailable = [];
+  const safely = async (product, work) => {
