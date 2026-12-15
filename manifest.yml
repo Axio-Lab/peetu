@@ -398,3 +398,14 @@ app:
     confluence:
       required: false
   runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/2a9c4a4b-c82f-4544-b58e-79ba169e2a23
+  rovo:
+    tag: peetu
+    description: Drafts pursuits, design packages, and client replies. An engineer approves before issue.
+    keywords:
+      - infrastructure
+      - engineering
+      - review
