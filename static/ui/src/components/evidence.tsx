@@ -77,3 +77,28 @@ export function EvidencePanel({ issueKey }: { issueKey: string }) {
             ))}
           </Group>
           <Group title="Client requests" empty={workspace.serviceProject ? "No open request names this client." : "Choose a service project in Settings."}>
+            {evidence.requests.map((request) => (
+              <li key={request.key}>
+                <OpenLink url={`/browse/${request.key}`}>
+                  <Key>{request.key}</Key> {request.summary}
+                </OpenLink>
+                {request.linked ? <span className="block text-xs text-muted-foreground">Linked to this package. It must be closed before the issue.</span> : null}
+              </li>
+            ))}
+          </Group>
+          <Group title="Discovery ideas" empty={workspace.discoveryProject ? "No open idea names this client." : "Choose a discovery project in Settings."}>
+            {evidence.ideas.map((idea) => (
+              <li key={idea.key}>
+                <OpenLink url={`/browse/${idea.key}`}>
+                  <Key>{idea.key}</Key> {idea.summary}
+                </OpenLink>
+              </li>
+            ))}
+          </Group>
+          <Group title="Client assets" empty={evidence.unavailable.some((gap) => gap.product === "Assets") ? "Not read." : "Name the client's equipment on a Systems line in the work item."}>
+            {evidence.systems.map((system) => (
+              <li key={system.id}>
+                <OpenLink url={system.url}>
+                  {system.key ? <Key>{system.key}</Key> : null} {system.name}
+                </OpenLink>
+                {system.details.length ? <span className="block text-xs text-muted-foreground">{system.details.map((detail) => `${detail.name}: ${detail.value.replace(/\.$/, "")}.`).join(" ")}</span> : null}
