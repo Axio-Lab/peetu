@@ -23,3 +23,28 @@ modules:
       handler: index.onPageChanged
     - key: graph-connect
       handler: index.onConnectionChange
+    - key: graph-task
+      handler: index.graphTask
+  trigger:
+    - key: request-created
+      function: on-request-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+        expression: "event.issue.fields.project.projectTypeKey == 'service_desk'"
+    - key: page-changed
+      function: on-page-changed
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+  action:
+    - key: screen-opportunities
+      name: Screen opportunities
+      function: rovo-action
+      actionVerb: GET
+      description: Shortlist opportunities labelled peetu that match the firm's sectors, regions, and value range. The comment names the client, the scope, the deadline, and why.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
