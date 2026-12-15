@@ -102,3 +102,28 @@ export function EvidencePanel({ issueKey }: { issueKey: string }) {
                   {system.key ? <Key>{system.key}</Key> : null} {system.name}
                 </OpenLink>
                 {system.details.length ? <span className="block text-xs text-muted-foreground">{system.details.map((detail) => `${detail.name}: ${detail.value.replace(/\.$/, "")}.`).join(" ")}</span> : null}
+              </li>
+            ))}
+          </Group>
+        </div>
+      ) : null}
+      {evidence?.graph ? <GraphPanel graph={evidence.graph} /> : null}
+      {evidence?.unavailable.map((gap) => (
+        <p key={gap.product} className="text-sm text-destructive">
+          {gap.product} was not read. {gap.reason}
+        </p>
+      ))}
+    </Card>
+  );
+}
+
+// Teamwork Graph answers what the work item itself does not say: who wrote the sources, and what else is tied to it.
+function GraphPanel({ graph }: { graph: NonNullable<Evidence["graph"]> }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-md bg-secondary p-4" aria-labelledby="graph-heading">
+      <div>
+        <h3 id="graph-heading" className="text-sm font-medium">
+          From Teamwork Graph
+        </h3>
+        <p className="text-xs text-muted-foreground">Only what you can already see in Jira and Confluence.</p>
+      </div>
