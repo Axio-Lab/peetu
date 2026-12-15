@@ -128,3 +128,29 @@ async function connections(_, context) {
     check("graph", async () => {
       await graph.ping();
       const state = await graph.status();
+      if (!state.connected) return { detail: "Reads linked work, goals, and page owners. Publishing is off until an admin connects Peetu in Atlassian Administration." };
+      const index = state.index?.success && state.index.status ? ` Rovo Search: ${String(state.index.status).toLowerCase()}.` : "";
+      const problem = state.rejected ? ` ${state.rejected} refused: ${(state.errors || [])[0] || "see the logs"}.` : "";
+      return { detail: `Reads linked work, goals, and page owners. ${state.accepted || 0} records published${state.at ? `, last ${new Date(state.at).toISOString().slice(0, 16).replace("T", " ")} UTC` : ""}.${index}${problem}` };
+    }),
+    check("assets", async () => {
+      const total = await assets.count();
+      return { detail: total >= 1000 ? "1,000 or more objects" : `${total} objects` };
+    }),
+  ]);
+}
+
+// The work item and its review always come from Jira and storage, never from the caller.
+async function readItem(issueKey) {
+  const lib = await engine();
+  const issue = await jira.getIssue(issueKey);
+  if (!issue.labels.includes("peetu")) throw new Error(`${issueKey} is not labelled peetu.`);
+  return { lib, issue, item: store.withReview(lib.parseWorkItem(issue), await store.readReview(issueKey)) };
+}
+
+async function evidence({ issueKey }, context) {
+  const { lib, issue, item } = await readItem(issueKey);
+  const titles = lib.accountFromText(issue.description, item).pages.map((page) => page.title);
+  const found = await collect(item, await workspaceFor(projectOf(issueKey)), context.cloudId, titles);
+  return { ...found, pages: found.pages.map(({ text, ...page }) => page), conflicts: lib.inputConflicts(item, found.pages) };
+}
