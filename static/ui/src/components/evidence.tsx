@@ -152,3 +152,16 @@ function GraphPanel({ graph }: { graph: NonNullable<Evidence["graph"]> }) {
               <li key={goal.key || goal.name}>
                 <span className="text-muted-foreground">Goal: </span>
                 {goal.url ? <OpenLink url={goal.url}>{goal.name}</OpenLink> : goal.name}
+              </li>
+            )),
+          ]}
+        </Group>
+      </div>
+      {graph.errors.map((error) => (
+        <p key={error} className="text-xs text-muted-foreground">
+          The graph left part out: {error}
+        </p>
+      ))}
+    </section>
+  );
+}
