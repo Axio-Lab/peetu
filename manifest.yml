@@ -323,3 +323,28 @@ modules:
         dark: resource:peetu-icon
       objectTypes:
         - atlassian:document
+      orchestration:
+        taskRunner:
+          function: graph-task
+      datasource:
+        onConnectionChange:
+          function: graph-connect
+resources:
+  - key: peetu-ui
+    path: static/ui/dist
+  - key: peetu-icon
+    path: static/icon
+permissions:
+  scopes:
+    storage:app: {}
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work:
+      allowImpersonation: true
+    read:jira-user:
+      allowImpersonation: true
+    read:servicedesk-request: {}
+    write:servicedesk-request: {}
+    search:confluence: {}
+    read:page:confluence: {}
+    write:page:confluence: {}
