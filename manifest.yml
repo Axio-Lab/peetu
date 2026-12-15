@@ -98,3 +98,28 @@ modules:
           title: Work item key
           type: string
           required: true
+          description: Design package work item.
+    - key: run-calculation
+      name: Run a calculation
+      function: rovo-action
+      actionVerb: GET
+      description: Run the firm's method on the inputs in the work item and write the inputs, the steps, and the result.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Design package work item.
+    - key: draft-reply
+      name: Draft a client reply
+      function: rovo-action
+      actionVerb: CREATE
+      description: Draft the reply to a client request in Jira Service Management from the work item and the Confluence pages, and save it as an internal note. The client does not see it.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: Client request in the service project, such as RFI-3.
+        projectKey:
+          title: Project key
