@@ -173,3 +173,28 @@ modules:
           title: Decision
           type: string
           required: true
+          description: approve or return.
+    - key: issue-package
+      name: Record an issue
+      function: rovo-action
+      actionVerb: UPDATE
+      description: Record that the project team issued the package. This is allowed only after an engineer has approved it. Peetu does not send the package.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Approved design package.
+  rovo:skill:
+    - key: peetu-screener
+      source:
+        dir: skills/peetu-screener
+      dependencies:
+        tools:
+          - screen-opportunities
+          - promote-idea
+    - key: peetu-requests
+      source:
+        dir: skills/peetu-requests
+      dependencies:
+        tools:
