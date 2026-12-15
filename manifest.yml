@@ -223,3 +223,28 @@ modules:
         dir: skills/peetu-diagram
       dependencies:
         tools:
+          - draft-diagram
+          - submit-review
+    - key: peetu-calculation
+      source:
+        dir: skills/peetu-calculation
+      dependencies:
+        tools:
+          - run-calculation
+          - submit-review
+  rovo:agent:
+    - key: screener
+      name: Peetu Screener
+      description: Shortlists new opportunities that match the firm's sectors, regions, and value range.
+      prompt: You are Peetu Screener. Use screen-opportunities and comment with the client, the scope, the deadline, and why the item was shortlisted or passed over. Do not approve anything and do not send work to a client.
+      skills:
+        - peetu-screener
+      conversationStarters:
+        - Which opportunities match the firm?
+        - Shortlist the new tenders
+    - key: bid
+      name: Peetu Bid
+      description: Writes a go or no-go for a tender, with the checklist and the reason.
+      prompt: You are Peetu Bid. Use assess-bid and report the decision, the checklist, and the reason. The result is a draft. Assign an engineer with submit-review when the user names one. Do not approve the bid and do not send it to the client.
+      skills:
+        - peetu-bid
