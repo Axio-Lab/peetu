@@ -123,3 +123,28 @@ modules:
           description: Client request in the service project, such as RFI-3.
         projectKey:
           title: Project key
+          type: string
+          required: true
+          description: Jira project that holds the packages, such as INFRA. If you do not know it, pass the request's own project key and Peetu finds the package project.
+    - key: promote-idea
+      name: Turn an idea into a pursuit
+      function: rovo-action
+      actionVerb: CREATE
+      description: Create a pursuit in Jira from a Jira Product Discovery idea that matches the firm's criteria, and link the two.
+      inputs:
+        ideaKey:
+          title: Idea key
+          type: string
+          required: true
+          description: Idea in the discovery project.
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project that will hold the pursuit.
+    - key: submit-review
+      name: Submit for review
+      function: rovo-action
+      actionVerb: UPDATE
+      description: Assign the named engineer and leave the draft waiting for review. Peetu does not approve it.
+      inputs:
