@@ -48,3 +48,33 @@ async function loadProject({ projectKey }) {
   const items = issues.map((issue) => store.withReview(lib.parseWorkItem(issue), reviews[issue.key]));
   const unavailable = [];
   const safely = async (product, work) => {
+    try {
+      return await work();
+    } catch (error) {
+      unavailable.push({ product, reason: message(error, "No answer.") });
+      return [];
+    }
+  };
+  const [ideas, requests] = await Promise.all([
+    workspace.discoveryProject ? safely("Jira Product Discovery", () => discovery.ideas(workspace.discoveryProject)) : [],
+    workspace.serviceProject ? safely("Jira Service Management", () => service.openRequests(workspace.serviceProject)) : [],
+  ]);
+  const named = ideas.filter((idea) => /^Client:/im.test(idea.description));
+  return {
+    workspace,
+    canConfigure,
+    people,
+    pursuits: items.filter((item) => item.kind !== "package"),
+    packages: items.filter((item) => item.kind === "package"),
+    ideas: lib.screen(named.map(lib.parseWorkItem), workspace.criteria).map((idea) => ({ ...idea, pursuit: idea.linked.find((entry) => entry.key.startsWith(`${projectKey}-`))?.key || "" })),
+    requests: await Promise.all(requests
+      .map((request) => ({ request, item: lib.clientFor(request, items) }))
+      .filter((row) => row.item)
+      .map(async ({ request, item }) => ({
+        key: request.key, summary: request.summary, description: request.description, status: request.status, priority: request.priority, created: request.created,
+        itemKey: item.key, client: item.client, linked: request.linkedKeys.includes(item.key),
+        reply: await service.latestDraft(request.key).catch(() => ""),
+      }))),
+    unavailable,
+  };
+}
