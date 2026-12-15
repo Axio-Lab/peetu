@@ -373,3 +373,28 @@ permissions:
 remotes:
   - key: gemini
     baseUrl: https://generativelanguage.googleapis.com
+    operations:
+      - fetch
+  - key: openai
+    baseUrl: https://api.openai.com
+    operations:
+      - fetch
+  - key: anthropic
+    baseUrl: https://api.anthropic.com
+    operations:
+      - fetch
+  - key: grok
+    baseUrl: https://api.x.ai
+    operations:
+      - fetch
+  - key: openrouter
+    baseUrl: https://openrouter.ai
+    operations:
+      - fetch
+app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  runtime:
