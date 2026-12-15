@@ -73,3 +73,28 @@ modules:
           required: true
           description: Package or account work item.
     - key: monitor-accounts
+      name: Monitor accounts
+      function: rovo-action
+      actionVerb: GET
+      description: Report new tenders, moved deadlines, status changes, client requests, and updated Confluence pages on the accounts the firm is watching.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project that holds the pursuits and packages.
+        since:
+          title: Since
+          type: string
+          required: false
+          description: Report changes after this date, as YYYY-MM-DD. Leave empty for the last 14 days.
+    - key: draft-diagram
+      name: Draft a system diagram
+      function: rovo-action
+      actionVerb: GET
+      description: Draft a single-line diagram or a process flow from the components on the work item and attach it. An engineer reviews it.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
