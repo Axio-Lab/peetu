@@ -148,3 +148,28 @@ modules:
       actionVerb: UPDATE
       description: Assign the named engineer and leave the draft waiting for review. Peetu does not approve it.
       inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Work item that holds the draft.
+        engineerId:
+          title: Engineer account id
+          type: string
+          required: true
+          description: Atlassian account id of the engineer who will review the draft.
+    - key: decide-review
+      name: Decide a review
+      function: rovo-action
+      actionVerb: UPDATE
+      description: The assigned engineer approves the draft or sends it back. Peetu cannot approve its own work.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Work item waiting for review.
+        decision:
+          title: Decision
+          type: string
+          required: true
