@@ -1,0 +1,25 @@
+# The app id is written by Forge create. Do not invent one.
+modules:
+  llm:
+    - key: peetu-llm
+      model:
+        - claude
+  jira:globalPage:
+    - key: peetu
+      resource: peetu-ui
+      resolver:
+        function: resolver
+      title: "Peetu: AI workspace for engineering consultancies"
+      icon: resource:peetu-ui;peetu.svg
+      layout: blank
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-action
+      handler: index.rovoAction
+    - key: on-request-created
+      handler: index.onRequestCreated
+    - key: on-page-changed
+      handler: index.onPageChanged
+    - key: graph-connect
+      handler: index.onConnectionChange
