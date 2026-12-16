@@ -304,3 +304,35 @@ async function requestWork(requestKey, projectKey) {
 
 async function reply({ requestKey, projectKey }, context) {
   const { lib, workspace, request, item } = await requestWork(requestKey, projectKey);
+  if (!item) throw new Error(`${requestKey} does not name a client Peetu has work for.`);
+  const titles = lib.accountFromText(item.description, item).pages.map((page) => page.title);
+  const found = await collect(item, workspace, context.cloudId, titles);
+  found.requests = found.requests.filter((entry) => entry.key !== requestKey);
+  const ready = {
+    action: "reply",
+    request: { key: request.key, summary: request.summary, description: request.description, status: request.status, priority: request.priority },
+    item: { key: item.key, client: item.client, scope: item.scope, deadline: item.deadline, description: item.description },
+    evidence: found,
+  };
+  ready.narrative = await llm.writeDraft("reply", lib.forModel("reply", lib.gather("reply", ready), found));
+  const result = lib.run("reply", ready);
+  await service.addInternalNote(requestKey, result.comment);
+  return { ...result, requestKey, itemKey: item.key };
+}
+
+// The engineer sends the reply they checked, and the request is resolved. Peetu never sends on its own.
+async function respond({ requestKey, projectKey, text }) {
+  const { request, item } = await requestWork(requestKey, projectKey);
+  const reply = String(text || "").trim();
+  if (reply.length < 20) throw new Error("Write the reply the client will read.");
+  if (/^Draft reply\. Not sent/i.test(reply) || /^Sources:/m.test(reply)) throw new Error("Remove the draft notice and the sources before sending. The client reads every word.");
+  await service.addPublicReply(requestKey, reply);
+  let status = "";
+  try {
+    status = await jira.moveTo(requestKey, [named(/^resolved$/i), named(/resolve/i), category("done")]);
+  } catch (error) {
+    return { requestKey, itemKey: item?.key || "", sent: true, status: "", comment: `The reply was sent. The request was not resolved: ${message(error, "Jira refused the transition.")}` };
+  }
+  if (item) await graph.publish(item.key);
+  return { requestKey, itemKey: item?.key || "", sent: true, status, comment: status ? `The reply was sent and ${requestKey} is ${status}.` : `The reply was sent. ${request.key} has no resolve step, so it is still open.` };
+}
