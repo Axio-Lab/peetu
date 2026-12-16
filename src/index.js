@@ -204,3 +204,28 @@ async function review({ action, issueKey, engineerId, decision }, context) {
         ["Work item", issueKey],
         ["Client", item.client],
         ["Package", item.scope],
+        ["Approved by", item.engineer.name],
+        ["Issue recorded by", me.displayName],
+        ["Date", day],
+      ],
+      draft: item.draft?.text,
+    });
+    result.item.transmittal = page;
+    result.comment = `${result.comment}\n\nTransmittal: ${page.url}`;
+  }
+  await store.writeReview(issueKey, result.item);
+  const targets = { submit: [named(/review/i), category("indeterminate")], issue: [category("done")] };
+  const target = targets[action] || (result.item.status === "returned" ? [named(/^in progress$/i), category("indeterminate")] : null);
+  if (target) {
+    try {
+      await jira.moveTo(issueKey, target);
+    } catch (error) {
+      result.comment = `${result.comment}\n\nThe status did not change: ${message(error, "Jira refused the transition.")}`;
+    }
+  }
+  await jira.addComment(undefined, issueKey, result.comment);
+  await graph.publish(issueKey);
+  return result;
+}
+
+async function screen({ projectKey }) {
