@@ -1,0 +1,25 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { callForge } from "./lib/forge";
+import { useToast } from "./components/ui/toaster";
+import type { ClientRequest, Connection, EngineResult, Evidence, Gap, Person, Project, WorkItem, Workspace, Change } from "./types";
+
+type AiProvider = { id: string; label: string; hosted: boolean; configured: boolean; keyHint: string };
+type AiSettings = { provider: string; providers: AiProvider[] };
+type Profile = { accountId: string; name: string; email: string; avatarUrl: string };
+type Session = Profile & { projects: Project[]; ai: AiSettings; isAdmin: boolean };
+type ProjectWork = { workspace: Workspace; canConfigure: boolean; people: Person[]; pursuits: WorkItem[]; packages: WorkItem[]; ideas: WorkItem[]; requests: ClientRequest[]; unavailable: Gap[] };
+type Monitor = { changes: Change[]; narrative: string; since: string; unavailable: Gap[] };
+
+const PROJECT_KEY = "peetu-project";
+
+const SUCCESS: Record<string, string> = {
+  bid: "The go or no-go is on the work item. Assign an engineer to review it.",
+  brief: "The brief is on the work item.",
+  diagram: "The diagram is attached to the work item.",
+  calculation: "The calculation is on the work item.",
+  decide: "The decision is on the work item.",
+  issue: "The issue is recorded. Peetu did not send the package.",
+  reply: "The draft is an internal note on the request. The client cannot see it.",
+  link: "The request is linked to the package.",
+};
+
