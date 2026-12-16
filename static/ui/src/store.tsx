@@ -23,3 +23,28 @@ const SUCCESS: Record<string, string> = {
   link: "The request is linked to the package.",
 };
 
+type Store = {
+  status: "loading" | "ready" | "failed";
+  failure: string;
+  actorId: string;
+  profile: Profile | null;
+  isAdmin: boolean;
+  ai: AiSettings;
+  projects: Project[];
+  projectKey: string;
+  work: ProjectWork | null;
+  monitor: Monitor | null;
+  pending: string;
+  act: (action: string, payload?: Record<string, unknown>) => Promise<boolean>;
+  loadProject: (key: string) => Promise<void>;
+  saveProvider: (provider: string) => Promise<void>;
+  saveProviderKey: (provider: string, apiKey: string) => Promise<void>;
+  removeProviderKey: (provider: string) => Promise<void>;
+  saveWorkspace: (changes: Partial<Workspace>) => Promise<boolean>;
+  readEvidence: (issueKey: string) => Promise<Evidence>;
+  readConnections: () => Promise<Connection[]>;
+  publishGraph: () => Promise<{ published: number }>;
+};
+
+const PeetuContext = createContext<Store | null>(null);
+
