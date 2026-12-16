@@ -179,3 +179,28 @@ async function draft({ action, issueKey }, context) {
   return result;
 }
 
+const named = (pattern) => (status) => pattern.test(status?.name || "");
+const category = (key) => (status) => status?.statusCategory?.key === key;
+
+async function review({ action, issueKey, engineerId, decision }, context) {
+  const { lib, item } = await readItem(issueKey);
+  const ready = { item, decision };
+  if (action === "submit") {
+    ready.engineer = engineerId ? await jira.assignableTo(issueKey, String(engineerId)) : null;
+    if (!ready.engineer) throw new Error("Choose an engineer who can be assigned work in this project.");
+  }
+  const workspace = await workspaceFor(projectOf(issueKey));
+  if (action === "issue") {
+    ready.evidence = { requests: lib.linkedRequests(item, workspace.serviceProject) };
+  }
+  const result = lib.run(action, ready, context.accountId);
+  if (action === "submit") await jira.assignIssue(undefined, issueKey, ready.engineer.id);
+  if (action === "issue" && workspace.spaceId) {
+    const me = await jira.myself();
+    const day = new Date().toISOString().slice(0, 10);
+    const page = await confluence.createTransmittal(workspace.spaceId, {
+      title: `Transmittal ${issueKey} ${item.scope} ${day}`,
+      rows: [
+        ["Work item", issueKey],
+        ["Client", item.client],
+        ["Package", item.scope],
