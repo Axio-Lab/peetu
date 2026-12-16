@@ -24,3 +24,28 @@ export type GraphContext = {
   people: { accountId: string; name: string; pages: string[]; owns: string[] }[];
   errors: string[];
 };
+
+export type ClientRequest = { key: string; summary: string; description: string; status: string; priority: string; created: string; itemKey: string; client: string; linked: boolean; reply?: string };
+
+export type Connection = { id: string; ok: boolean; detail: string; options?: { key: string; name: string }[] };
+
+export type Criteria = {
+  sectors: string[];
+  regions: string[];
+  minValue: number;
+  maxValue: number;
+};
+
+export type Check = { item: string; met: boolean; detail: string };
+
+export type DraftPart = {
+  kind: string;
+  text: string;
+  diagram?: { svg: string; inputs: string[]; kind: string };
+  calculation?: { steps: string[]; result: number; unit: string; methodName: string; inputs: Record<string, number> };
+  conflicts?: Conflict[];
+  bid?: { decision: string; reason: string; checks: Check[] };
+  brief?: { status: string; openItems: string[]; raise: string[]; pages: string[] };
+};
+
+export type WorkItem = {
