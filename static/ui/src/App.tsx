@@ -85,3 +85,36 @@ function AppRouter({ children }: { children: ReactNode }) {
         }
       }
     })();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      unsubscribe?.();
+    };
+  }, []);
+
+  if (history && historyState) {
+    return (
+      <Router navigator={history} navigationType={historyState.action} location={historyState.location}>
+        {children}
+      </Router>
+    );
+  }
+  if (fallback) return <HashRouter>{children}</HashRouter>;
+  return null;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<PursuitsPage />} />
+        <Route path="pursuits" element={<PursuitsPage />} />
+        <Route path="packages" element={<PackagesPage />} />
+        <Route path="requests" element={<RequestsPage />} />
+        <Route path="review" element={<ReviewPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+      </Route>
+    </Routes>
+  );
+}
