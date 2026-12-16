@@ -336,3 +336,37 @@ async function respond({ requestKey, projectKey, text }) {
   if (item) await graph.publish(item.key);
   return { requestKey, itemKey: item?.key || "", sent: true, status, comment: status ? `The reply was sent and ${requestKey} is ${status}.` : `The reply was sent. ${request.key} has no resolve step, so it is still open.` };
 }
+
+async function linkRequest({ requestKey, issueKey }) {
+  const { request, workspace } = await requestWork(requestKey, projectOf(issueKey));
+  const { item } = await readItem(issueKey);
+  if (request.linkedKeys.includes(issueKey)) return { requestKey, issueKey };
+  if (!workspace.serviceProject || !item) throw new Error("Choose a package.");
+  await jira.linkIssues(issueKey, requestKey, ["Relates"]);
+  return { requestKey, issueKey };
+}
+
+async function promote({ ideaKey, projectKey }) {
+  const lib = await engine();
+  const workspace = await workspaceFor(projectKey);
+  if (!workspace.discoveryProject) throw new Error("Choose the discovery project in Settings.");
+  if (projectOf(ideaKey) !== workspace.discoveryProject) throw new Error(`${ideaKey} is not in the discovery project ${workspace.discoveryProject}.`);
+  const idea = await jira.getIssue(ideaKey);
+  const [row] = lib.screen([lib.parseWorkItem(idea)], workspace.criteria);
+  if (!row.listed) throw new Error(`${ideaKey} does not match the firm: ${row.why}.`);
+  const created = await discovery.promote(idea, lib.pursuitFromIdea(row), projectKey);
+  return { ...created, ideaKey, comment: `${ideaKey} is now the pursuit ${created.key}.${created.linkError ? ` It was not linked: ${created.linkError}` : ""}` };
+}
+
+async function act(payload, context) {
+  const { action } = payload;
+  if (DRAFTS.has(action)) return draft(payload, context);
+  if (REVIEWS.has(action)) return review(payload, context);
+  if (action === "screen") return screen(payload);
+  if (action === "monitor") return monitor(payload);
+  if (action === "reply") return reply(payload, context);
+  if (action === "link") return linkRequest(payload);
+  if (action === "respond") return respond(payload);
+  if (action === "promote") return promote(payload);
+  throw new Error("Peetu does not know that action.");
+}
