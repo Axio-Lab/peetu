@@ -106,3 +106,28 @@ export function PeetuProvider({ children }: { children: ReactNode }) {
         let saved = "";
         try {
           saved = localStorage.getItem(PROJECT_KEY) || "";
+        } catch {
+          saved = "";
+        }
+        if (found.projects.some((project) => project.key === saved)) void loadProject(saved);
+      })
+      .catch((error) => {
+        if (cancel) return;
+        setFailure(error instanceof Error && error.message !== "bridge" ? error.message : "Open Peetu from the Apps menu in Jira.");
+        setStatus("failed");
+      });
+    return () => {
+      cancel = true;
+    };
+    // The session is read once when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function applyResult(action: string, payload: Record<string, unknown>, result: EngineResult) {
+    if (action === "monitor") {
+      setMonitor({ changes: result.changes || [], narrative: result.narrative || "", since: result.since || "", unavailable: result.unavailable || [] });
+      return;
+    }
+    setWork((current) => {
+      if (!current) return current;
+      const write = (list: WorkItem[]) =>
