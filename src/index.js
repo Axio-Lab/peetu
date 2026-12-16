@@ -370,3 +370,36 @@ async function act(payload, context) {
   if (action === "promote") return promote(payload);
   throw new Error("Peetu does not know that action.");
 }
+
+const asAdmin = (work) => async (payload) => {
+  if (!(await jira.allowed("ADMINISTER"))) throw new Error("Only a Jira administrator can do this.");
+  return work(payload);
+};
+
+const resolver = new Resolver();
+
+function define(name, work) {
+  resolver.define(name, async ({ payload, context }) => {
+    try {
+      return { ok: true, result: await work(payload || {}, context) };
+    } catch (error) {
+      console.error(`${name} failed: ${message(error, "unknown")}`);
+      return { ok: false, error: message(error, "Peetu could not finish that.") };
+    }
+  });
+}
+
+define("session", session);
+define("loadProject", loadProject);
+define("saveWorkspace", saveWorkspace);
+define("connections", connections);
+define("evidence", evidence);
+define("commit", act);
+define("publishGraph", asAdmin(async () => {
+  const results = await graph.syncAll();
+  return { published: results.reduce((sum, row) => sum + (row.accepted || 0), 0), status: await graph.status() };
+}));
+define("aiSettings", () => ai.publicSettings());
+define("saveProvider", asAdmin(({ provider }) => ai.saveProvider(provider)));
+define("setProviderKey", asAdmin((payload) => ai.setProviderKey(payload)));
+define("removeProviderKey", asAdmin(({ provider }) => ai.removeProviderKey(provider)));
