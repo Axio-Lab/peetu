@@ -208,3 +208,15 @@ export function PeetuProvider({ children }: { children: ReactNode }) {
 
   return <PeetuContext.Provider value={value}>{children}</PeetuContext.Provider>;
 }
+
+export function usePeetu() {
+  const store = useContext(PeetuContext);
+  if (!store) throw new Error("Peetu is not ready.");
+  return store;
+}
+
+export function useWork() {
+  const { work } = usePeetu();
+  if (!work) throw new Error("Choose a project first.");
+  return work;
+}
