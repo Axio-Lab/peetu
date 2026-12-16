@@ -48,3 +48,36 @@ type Store = {
 
 const PeetuContext = createContext<Store | null>(null);
 
+async function ask<T>(name: string, payload: Record<string, unknown>): Promise<T> {
+  const response = await callForge<T>(name, payload);
+  if (!response?.ok || response.result === undefined) throw new Error(response?.error || "Peetu could not finish that.");
+  return response.result;
+}
+
+const reason = (error: unknown) => (error instanceof Error ? error.message : "Peetu could not finish that.");
+
+export function PeetuProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<Store["status"]>("loading");
+  const [failure, setFailure] = useState("");
+  const [session, setSession] = useState<Session | null>(null);
+  const [projectKey, setProjectKey] = useState("");
+  const [work, setWork] = useState<ProjectWork | null>(null);
+  const [monitor, setMonitor] = useState<Monitor | null>(null);
+  const [pending, setPending] = useState("");
+  const flight = useRef("");
+  const { toast } = useToast();
+
+  async function once<T>(key: string, task: () => Promise<T>): Promise<T | undefined> {
+    if (flight.current) return undefined;
+    flight.current = key;
+    setPending(key);
+    try {
+      return await task();
+    } catch (error) {
+      toast(reason(error), { persist: true });
+      return undefined;
+    } finally {
+      flight.current = "";
+      setPending("");
+    }
+  }
