@@ -229,3 +229,28 @@ async function review({ action, issueKey, engineerId, decision }, context) {
 }
 
 async function screen({ projectKey }) {
+  const lib = await engine();
+  const [workspace, issues] = await Promise.all([workspaceFor(projectKey), jira.searchPeetuIssues(projectKey)]);
+  const reviews = await store.readReviews(issues.map((issue) => issue.key));
+  const opportunities = issues.map((issue) => store.withReview(lib.parseWorkItem(issue), reviews[issue.key])).filter((item) => item.kind !== "package");
+  if (!opportunities.length) throw new Error("No pursuits in this project.");
+  const ready = { action: "screen", opportunities, criteria: workspace.criteria };
+  ready.narrative = await llm.writeDraft("screen", lib.forModel("screen", lib.gather("screen", ready)));
+  const result = lib.run("screen", ready);
+  const posted = await Promise.allSettled(result.rows.map((row) => jira.addComment(undefined, row.key, lib.screenComment(row))));
+  const failed = result.rows.filter((_, index) => posted[index].status === "rejected").map((row) => row.key);
+  await Promise.all(result.rows.map((row) => store.writeReview(row.key, row)));
+  return { ...result, failed };
+}
+
+async function monitor({ projectKey, since }) {
+  const lib = await engine();
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(String(since || "")) ? since : new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+  const workspace = await workspaceFor(projectKey);
+  const issues = await jira.searchPeetuIssues(projectKey, { changelog: true });
+  const items = issues.map(lib.parseWorkItem);
+  const events = issues.flatMap((issue, index) => [...lib.changesFromJira(issue, items[index]), ...lib.eventsFromText(issue.description, items[index].client).map((event) => ({ ...event, key: issue.key }))]);
+  const unavailable = [];
+  if (workspace.serviceProject) {
+    try {
+      for (const request of await service.openRequests(workspace.serviceProject)) {
