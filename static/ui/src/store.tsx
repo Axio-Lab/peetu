@@ -131,3 +131,28 @@ export function PeetuProvider({ children }: { children: ReactNode }) {
     setWork((current) => {
       if (!current) return current;
       const write = (list: WorkItem[]) =>
+        list.map((entry) => {
+          const row = result.rows?.find((candidate) => candidate.key === entry.key);
+          if (row) return { ...entry, listed: row.listed, why: row.why, agent: row.agent };
+          return entry.key === result.item?.key ? { ...entry, ...result.item } : entry;
+        });
+      return {
+        ...current,
+        pursuits: write(current.pursuits),
+        packages: write(current.packages),
+        requests: (action === "respond" && result.status ? current.requests.filter((request) => request.key !== payload.requestKey) : current.requests).map((request) => {
+          if (request.key !== payload.requestKey) return request;
+          if (action === "reply") return { ...request, reply: result.reply };
+          if (action === "link") return { ...request, linked: true, itemKey: String(payload.issueKey) };
+          return request;
+        }),
+      };
+    });
+  }
+
+  async function act(action: string, payload: Record<string, unknown> = {}) {
+    const id = String(payload.issueKey || payload.requestKey || payload.ideaKey || "");
+    const key = [action, payload.decision, id].filter(Boolean).join(":");
+    const result = await once(key, async () => {
+      const done = await ask<EngineResult>("commit", { projectKey, ...payload, action });
+      applyResult(action, payload, done);
