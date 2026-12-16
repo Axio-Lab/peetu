@@ -254,3 +254,28 @@ async function monitor({ projectKey, since }) {
   if (workspace.serviceProject) {
     try {
       for (const request of await service.openRequests(workspace.serviceProject)) {
+        const item = lib.clientFor(request, items);
+        if (item) events.push({ id: request.key, key: request.key, account: item.client, kind: "request", at: new Date(request.created).toISOString(), text: `${request.key} ${request.summary}` });
+      }
+    } catch (error) {
+      unavailable.push({ product: "Jira Service Management", reason: message(error, "No answer.") });
+    }
+  }
+  if (workspace.spaceKey) {
+    try {
+      const clients = [...new Set(items.map((item) => item.client))];
+      for (const page of await confluence.changedSince(workspace.spaceKey, from)) {
+        const client = clients.find((name) => page.title.toLowerCase().includes(name.toLowerCase()));
+        if (client) events.push({ id: page.id, key: "", account: client, kind: "page", at: new Date(page.updated).toISOString(), text: `"${page.title}" was updated.` });
+      }
+    } catch (error) {
+      unavailable.push({ product: "Confluence", reason: message(error, "No answer.") });
+    }
+  }
+  const ready = { action: "monitor", events, since: from };
+  const gathered = lib.gather("monitor", ready);
+  ready.narrative = await llm.writeDraft("monitor", lib.forModel("monitor", { changes: gathered.changes.slice(0, 60) }));
+  return { ...lib.run("monitor", ready), narrative: ready.narrative.text, since: from, unavailable };
+}
+
+// Rovo often passes the request's own project, so the package project is found from the service project when it has to be.
