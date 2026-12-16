@@ -182,3 +182,29 @@ export function PeetuProvider({ children }: { children: ReactNode }) {
     setSession((current) => (current ? { ...current, ai } : current));
     toast(success);
   }
+
+  const value: Store = {
+    status,
+    failure,
+    actorId: session?.accountId || "",
+    profile: session,
+    isAdmin: Boolean(session?.isAdmin),
+    ai: session?.ai || { provider: "atlassian", providers: [] },
+    projects: session?.projects || [],
+    projectKey,
+    work,
+    monitor,
+    pending,
+    act,
+    loadProject,
+    saveWorkspace,
+    saveProvider: (provider) => applyAi("saveProvider", { provider }, "Provider saved."),
+    saveProviderKey: (provider, apiKey) => applyAi("setProviderKey", { provider, apiKey }, "Key saved."),
+    removeProviderKey: (provider) => applyAi("removeProviderKey", { provider }, "Key removed."),
+    readEvidence: (issueKey) => ask<Evidence>("evidence", { issueKey }),
+    readConnections: () => ask<Connection[]>("connections", {}),
+    publishGraph: () => ask<{ published: number }>("publishGraph", {}),
+  };
+
+  return <PeetuContext.Provider value={value}>{children}</PeetuContext.Provider>;
+}
