@@ -78,3 +78,23 @@ export type WorkItem = {
   pursuit?: string;
   transmittal?: { title: string; url: string };
 };
+
+export type Change = { kind: string; text: string; at: string; account: string; key: string };
+
+export type EngineResult = {
+  rows?: WorkItem[];
+  item?: WorkItem;
+  comment?: string;
+  changes?: Change[];
+  narrative?: string;
+  since?: string;
+  unavailable?: Gap[];
+  failed?: string[];
+  reply?: string;
+  status?: string;
+  requestKey?: string;
+  key?: string;
+  linkError?: string;
+  bid?: { decision: string; reason: string };
+  calculation?: { result: number; unit: string };
+};
