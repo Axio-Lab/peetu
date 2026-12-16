@@ -156,3 +156,29 @@ export function PeetuProvider({ children }: { children: ReactNode }) {
     const result = await once(key, async () => {
       const done = await ask<EngineResult>("commit", { projectKey, ...payload, action });
       applyResult(action, payload, done);
+      if (action === "screen") {
+        const listed = done.rows?.filter((row) => row.listed).length || 0;
+        toast(`${listed} shortlisted, ${(done.rows?.length || 0) - listed} passed over.${done.failed?.length ? ` No comment on ${done.failed.join(", ")}.` : ""}`);
+      } else if (action === "submit") toast(`Assigned to ${done.item?.engineer?.name}.`);
+      else if (action === "promote" || action === "respond") toast(done.comment || "Done.");
+      else if (SUCCESS[action]) toast(SUCCESS[action]);
+      return true;
+    });
+    if (result && (action === "promote" || action === "respond")) await loadProject(projectKey);
+    return Boolean(result);
+  }
+
+  async function saveWorkspace(changes: Partial<Workspace>) {
+    const saved = await once("saveWorkspace", () => ask<Workspace>("saveWorkspace", { projectKey, changes }));
+    if (!saved) return false;
+    await loadProject(projectKey);
+    toast("Saved for this project.");
+    return true;
+  }
+
+  async function applyAi(name: string, payload: Record<string, unknown>, success: string) {
+    const ai = await once(name, () => ask<AiSettings>(name, payload));
+    if (!ai) return;
+    setSession((current) => (current ? { ...current, ai } : current));
+    toast(success);
+  }
