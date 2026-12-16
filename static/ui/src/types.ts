@@ -49,3 +49,32 @@ export type DraftPart = {
 };
 
 export type WorkItem = {
+  id: string;
+  key: string;
+  kind: string;
+  client: string;
+  scope: string;
+  sector?: string;
+  region?: string;
+  value?: number;
+  currency?: string;
+  deadline?: string;
+  classified?: boolean;
+  requirements?: { item: string; met: boolean; detail?: string }[];
+  summary?: string;
+  status: string;
+  draft: { kind: string; text: string } | null;
+  drafts?: Record<string, DraftPart>;
+  engineer?: { id: string; name: string } | null;
+  method?: string;
+  inputs?: Record<string, number>;
+  components?: string[];
+  diagramKind?: string;
+  listed?: boolean;
+  why?: string;
+  agent?: string;
+  systems?: string[];
+  linked?: { key: string; summary: string; status: string; done: boolean }[];
+  pursuit?: string;
+  transmittal?: { title: string; url: string };
+};
