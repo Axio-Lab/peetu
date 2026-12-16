@@ -279,3 +279,28 @@ async function monitor({ projectKey, since }) {
 }
 
 // Rovo often passes the request's own project, so the package project is found from the service project when it has to be.
+async function requestWork(requestKey, projectKey) {
+  const lib = await engine();
+  const serviceProject = projectOf(requestKey);
+  const named = await workspaceFor(projectKey);
+  const candidates = named.serviceProject === serviceProject
+    ? [{ ...named, projectKey: jira.projectKeyOf(projectKey) }]
+    : (await require("./events").workspaces()).filter((entry) => entry.serviceProject === serviceProject);
+  if (!candidates.length) {
+    if (!named.serviceProject) throw new Error("Choose the service project in Settings.");
+    throw new Error(`${requestKey} is not in the service project ${named.serviceProject}.`);
+  }
+  const request = await service.getRequest(requestKey);
+  let first = null;
+  for (const candidate of candidates) {
+    const workspace = await workspaceFor(candidate.projectKey);
+    const items = (await jira.searchPeetuIssues(candidate.projectKey)).map(lib.parseWorkItem);
+    const found = { lib, workspace, request, item: lib.clientFor(request, items), projectKey: candidate.projectKey };
+    if (found.item) return found;
+    first = first || found;
+  }
+  return first;
+}
+
+async function reply({ requestKey, projectKey }, context) {
+  const { lib, workspace, request, item } = await requestWork(requestKey, projectKey);
