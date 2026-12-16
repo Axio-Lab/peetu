@@ -403,3 +403,34 @@ define("aiSettings", () => ai.publicSettings());
 define("saveProvider", asAdmin(({ provider }) => ai.saveProvider(provider)));
 define("setProviderKey", asAdmin((payload) => ai.setProviderKey(payload)));
 define("removeProviderKey", asAdmin(({ provider }) => ai.removeProviderKey(provider)));
+
+exports.handler = resolver.getDefinitions();
+
+const ROVO = {
+  "screen-opportunities": "screen",
+  "assess-bid": "bid",
+  "prepare-brief": "brief",
+  "monitor-accounts": "monitor",
+  "draft-diagram": "diagram",
+  "run-calculation": "calculation",
+  "draft-reply": "reply",
+  "promote-idea": "promote",
+  "submit-review": "submit",
+  "decide-review": "decide",
+  "issue-package": "issue",
+};
+
+exports.rovoAction = async (payload, context) => {
+  const moduleKey = payload?.context?.moduleKey || "";
+  const action = Object.entries(ROVO).find(([key]) => moduleKey === key || moduleKey.endsWith(`-${key}`) || moduleKey.endsWith(`__${key}`))?.[1];
+  if (!action) return { ok: false, error: `Peetu does not know the action ${moduleKey}.` };
+  const { context: _, ...input } = payload;
+  const actor = { accountId: context?.accountId || context?.principal?.accountId, cloudId: payload?.context?.cloudId || context?.cloudId || context?.workspaceId };
+  try {
+    const result = await act({ ...input, action }, actor);
+    return { ok: true, action, report: result.comment, status: result.item?.status, failed: result.failed, unavailable: result.unavailable };
+  } catch (error) {
+    console.error(`${action} failed: ${message(error, "unknown")}`);
+    return { ok: false, error: message(error, "Peetu could not finish that.") };
+  }
+};
