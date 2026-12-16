@@ -154,3 +154,28 @@ async function evidence({ issueKey }, context) {
   const found = await collect(item, await workspaceFor(projectOf(issueKey)), context.cloudId, titles);
   return { ...found, pages: found.pages.map(({ text, ...page }) => page), conflicts: lib.inputConflicts(item, found.pages) };
 }
+
+async function draft({ action, issueKey }, context) {
+  const { lib, issue, item } = await readItem(issueKey);
+  if (item.status === "issued") throw new Error("This package has been issued.");
+  if (item.status === "in-review") throw new Error(`${issueKey} is waiting for ${item.engineer?.name || "an engineer"}. Send it back before changing the draft.`);
+  if (action === "bid" && item.kind === "package") throw new Error("A go or no-go is written for a pursuit, not a package.");
+  const workspace = await workspaceFor(projectOf(issueKey));
+  const account = lib.accountFromText(issue.description, item);
+  const found = await collect(item, workspace, context.cloudId, account.pages.map((page) => page.title));
+  const ready = { action, item, tender: item, account, criteria: workspace.criteria, evidence: found };
+  ready.narrative = await llm.writeDraft(action, lib.forModel(action, lib.gather(action, ready), found));
+  const result = lib.run(action, ready, context.accountId);
+  if (action === "diagram") {
+    try {
+      await jira.attachSvg(undefined, issueKey, `${issueKey}-diagram.svg`, result.diagram.svg);
+    } catch (error) {
+      result.comment = `${result.comment}\n\nThe diagram was not attached: ${message(error, "Jira did not accept the file.")}`;
+    }
+  }
+  await jira.addComment(undefined, issueKey, result.comment);
+  await store.writeReview(issueKey, result.item);
+  await graph.publish(issueKey);
+  return result;
+}
+
