@@ -28,3 +28,31 @@ type HistoryUpdate = {
   state?: unknown;
   key?: string;
 };
+
+type ForgeHistory = Navigator & {
+  action?: HistoryAction;
+  location?: Partial<AppLocation>;
+  listen: (listener: (location: HistoryUpdate, action?: HistoryAction) => void) => (() => void) | Promise<() => void>;
+};
+
+function toLocation(location?: Partial<AppLocation>): AppLocation {
+  const raw = location?.pathname || "/";
+  const pathname = raw.startsWith("/") ? raw : `/${raw}`;
+  return {
+    pathname,
+    search: location?.search || "",
+    hash: location?.hash || "",
+    state: location?.state ?? null,
+    key: location?.key || "peetu",
+  };
+}
+
+function readChange(update: HistoryUpdate | undefined, action?: HistoryAction) {
+  if (update?.location) return { action: update.action || action || NavigationType.Push, location: toLocation(update.location) };
+  return { action: action || NavigationType.Push, location: toLocation(update) };
+}
+
+function AppRouter({ children }: { children: ReactNode }) {
+  const [history, setHistory] = useState<ForgeHistory | null>(null);
+  const [historyState, setHistoryState] = useState<{ action: HistoryAction; location: AppLocation } | null>(null);
+  const [fallback, setFallback] = useState(false);
