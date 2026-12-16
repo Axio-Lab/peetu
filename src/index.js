@@ -434,3 +434,11 @@ exports.rovoAction = async (payload, context) => {
     return { ok: false, error: message(error, "Peetu could not finish that.") };
   }
 };
+
+const events = require("./events");
+
+exports.onRequestCreated = events.handle("request event", (event, context) => events.onRequest(event, context, reply));
+exports.onPageChanged = events.handle("page event", (event) => events.onPage(event));
+
+exports.onConnectionChange = (request) => graph.onConnectionChange(request);
+exports.graphTask = (request) => graph.runTask(request);
