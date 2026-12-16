@@ -1,0 +1,411 @@
+# The app id is written by Forge create. Do not invent one.
+modules:
+  llm:
+    - key: peetu-llm
+      model:
+        - claude
+  jira:globalPage:
+    - key: peetu
+      resource: peetu-ui
+      resolver:
+        function: resolver
+      title: "Peetu: AI workspace for engineering consultancies"
+      icon: resource:peetu-ui;peetu.svg
+      layout: blank
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovo-action
+      handler: index.rovoAction
+    - key: on-request-created
+      handler: index.onRequestCreated
+    - key: on-page-changed
+      handler: index.onPageChanged
+    - key: graph-connect
+      handler: index.onConnectionChange
+    - key: graph-task
+      handler: index.graphTask
+  trigger:
+    - key: request-created
+      function: on-request-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+        expression: "event.issue.fields.project.projectTypeKey == 'service_desk'"
+    - key: page-changed
+      function: on-page-changed
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+  action:
+    - key: screen-opportunities
+      name: Screen opportunities
+      function: rovo-action
+      actionVerb: GET
+      description: Shortlist opportunities labelled peetu that match the firm's sectors, regions, and value range. The comment names the client, the scope, the deadline, and why.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project that holds the pursuits.
+    - key: assess-bid
+      name: Assess a bid
+      function: rovo-action
+      actionVerb: GET
+      description: Write a go or no-go for a tender, with the checklist and the reason. This is a draft for an engineer.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Tender work item.
+    - key: prepare-brief
+      name: Prepare a meeting brief
+      function: rovo-action
+      actionVerb: GET
+      description: Post the account status, the open items, and what to raise before a client meeting.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Package or account work item.
+    - key: monitor-accounts
+      name: Monitor accounts
+      function: rovo-action
+      actionVerb: GET
+      description: Report new tenders, moved deadlines, status changes, client requests, and updated Confluence pages on the accounts the firm is watching.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project that holds the pursuits and packages.
+        since:
+          title: Since
+          type: string
+          required: false
+          description: Report changes after this date, as YYYY-MM-DD. Leave empty for the last 14 days.
+    - key: draft-diagram
+      name: Draft a system diagram
+      function: rovo-action
+      actionVerb: GET
+      description: Draft a single-line diagram or a process flow from the components on the work item and attach it. An engineer reviews it.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Design package work item.
+    - key: run-calculation
+      name: Run a calculation
+      function: rovo-action
+      actionVerb: GET
+      description: Run the firm's method on the inputs in the work item and write the inputs, the steps, and the result.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Design package work item.
+    - key: draft-reply
+      name: Draft a client reply
+      function: rovo-action
+      actionVerb: CREATE
+      description: Draft the reply to a client request in Jira Service Management from the work item and the Confluence pages, and save it as an internal note. The client does not see it.
+      inputs:
+        requestKey:
+          title: Request key
+          type: string
+          required: true
+          description: Client request in the service project, such as RFI-3.
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project that holds the packages, such as INFRA. If you do not know it, pass the request's own project key and Peetu finds the package project.
+    - key: promote-idea
+      name: Turn an idea into a pursuit
+      function: rovo-action
+      actionVerb: CREATE
+      description: Create a pursuit in Jira from a Jira Product Discovery idea that matches the firm's criteria, and link the two.
+      inputs:
+        ideaKey:
+          title: Idea key
+          type: string
+          required: true
+          description: Idea in the discovery project.
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project that will hold the pursuit.
+    - key: submit-review
+      name: Submit for review
+      function: rovo-action
+      actionVerb: UPDATE
+      description: Assign the named engineer and leave the draft waiting for review. Peetu does not approve it.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Work item that holds the draft.
+        engineerId:
+          title: Engineer account id
+          type: string
+          required: true
+          description: Atlassian account id of the engineer who will review the draft.
+    - key: decide-review
+      name: Decide a review
+      function: rovo-action
+      actionVerb: UPDATE
+      description: The assigned engineer approves the draft or sends it back. Peetu cannot approve its own work.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Work item waiting for review.
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: approve or return.
+    - key: issue-package
+      name: Record an issue
+      function: rovo-action
+      actionVerb: UPDATE
+      description: Record that the project team issued the package. This is allowed only after an engineer has approved it. Peetu does not send the package.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Approved design package.
+  rovo:skill:
+    - key: peetu-screener
+      source:
+        dir: skills/peetu-screener
+      dependencies:
+        tools:
+          - screen-opportunities
+          - promote-idea
+    - key: peetu-requests
+      source:
+        dir: skills/peetu-requests
+      dependencies:
+        tools:
+          - draft-reply
+    - key: peetu-bid
+      source:
+        dir: skills/peetu-bid
+      dependencies:
+        tools:
+          - assess-bid
+          - submit-review
+    - key: peetu-prep
+      source:
+        dir: skills/peetu-prep
+      dependencies:
+        tools:
+          - prepare-brief
+    - key: peetu-monitor
+      source:
+        dir: skills/peetu-monitor
+      dependencies:
+        tools:
+          - monitor-accounts
+    - key: peetu-diagram
+      source:
+        dir: skills/peetu-diagram
+      dependencies:
+        tools:
+          - draft-diagram
+          - submit-review
+    - key: peetu-calculation
+      source:
+        dir: skills/peetu-calculation
+      dependencies:
+        tools:
+          - run-calculation
+          - submit-review
+  rovo:agent:
+    - key: screener
+      name: Peetu Screener
+      description: Shortlists new opportunities that match the firm's sectors, regions, and value range.
+      prompt: You are Peetu Screener. Use screen-opportunities and comment with the client, the scope, the deadline, and why the item was shortlisted or passed over. Do not approve anything and do not send work to a client.
+      skills:
+        - peetu-screener
+      conversationStarters:
+        - Which opportunities match the firm?
+        - Shortlist the new tenders
+    - key: bid
+      name: Peetu Bid
+      description: Writes a go or no-go for a tender, with the checklist and the reason.
+      prompt: You are Peetu Bid. Use assess-bid and report the decision, the checklist, and the reason. The result is a draft. Assign an engineer with submit-review when the user names one. Do not approve the bid and do not send it to the client.
+      skills:
+        - peetu-bid
+      conversationStarters:
+        - Should we bid this tender?
+        - Write the go or no-go
+    - key: prep
+      name: Peetu Prep
+      description: Writes the brief before a client meeting.
+      prompt: You are Peetu Prep. Use prepare-brief with two or three sentences on what matters most before the meeting. The action adds the status, the open items, what to raise, and the sources, so do not repeat them. Do not approve the brief and do not send it to the client.
+      skills:
+        - peetu-prep
+      conversationStarters:
+        - Brief me before the client meeting
+        - What should we raise?
+    - key: monitor
+      name: Peetu Monitor
+      description: Reports a new tender, a decision, or a deadline on the accounts the firm watches.
+      prompt: You are Peetu Monitor. Use monitor-accounts and report only the changes it returns. Do not invent a tender, a decision, or a deadline.
+      skills:
+        - peetu-monitor
+      conversationStarters:
+        - What changed on our accounts?
+        - Any new deadlines?
+    - key: diagram
+      name: Peetu Diagram
+      description: Drafts a system sketch for a design package.
+      prompt: You are Peetu Diagram. Use draft-diagram. The sketch is a draft. Describe the flow; the action lists the inputs. Assign an engineer with submit-review when the user names one. Do not approve the drawing and do not send it to the client.
+      skills:
+        - peetu-diagram
+      conversationStarters:
+        - Draft the single-line diagram
+        - Sketch this package
+    - key: calculation
+      name: Peetu Calculation
+      description: Runs a calculation from the firm's method and the inputs on the work item.
+      prompt: You are Peetu Calculation. Use run-calculation with one or two sentences on what the result means. The action adds the inputs, the steps, the result, and the sources, so do not repeat them. Assign an engineer with submit-review when the user names one. Do not approve the result and do not send it to the client.
+      skills:
+        - peetu-calculation
+      conversationStarters:
+        - Run the calculation
+        - Show the inputs and the result
+    - key: requests
+      name: Peetu Requests
+      description: Drafts replies to client requests from the work item and the project's Confluence pages.
+      prompt: You are Peetu Requests. Use draft-reply on the client request and report the draft and its sources in plain words, naming pages, work items, and people, never the names of fields in the action's result. The draft is an internal note. Do not say it was sent to the client.
+      skills:
+        - peetu-requests
+      conversationStarters:
+        - Draft a reply to this request
+        - What does our specification say about this?
+  rovo:mcp:
+    - key: peetu-mcp
+      name: Peetu
+      tools:
+        - screen-opportunities
+        - assess-bid
+        - prepare-brief
+        - monitor-accounts
+        - draft-diagram
+        - run-calculation
+        - draft-reply
+        - promote-idea
+        - submit-review
+        - decide-review
+        - issue-package
+  graph:connector:
+    - key: peetu-graph
+      name: Peetu
+      capabilities:
+        replicatesPermissions: true
+        syncFidelity: mirror
+        supportsIncrementalSync: true
+      icons:
+        light: resource:peetu-icon
+        dark: resource:peetu-icon
+      objectTypes:
+        - atlassian:document
+      orchestration:
+        taskRunner:
+          function: graph-task
+      datasource:
+        onConnectionChange:
+          function: graph-connect
+resources:
+  - key: peetu-ui
+    path: static/ui/dist
+  - key: peetu-icon
+    path: static/icon
+permissions:
+  scopes:
+    storage:app: {}
+    read:jira-work:
+      allowImpersonation: true
+    write:jira-work:
+      allowImpersonation: true
+    read:jira-user:
+      allowImpersonation: true
+    read:servicedesk-request: {}
+    write:servicedesk-request: {}
+    search:confluence: {}
+    read:page:confluence: {}
+    write:page:confluence: {}
+    read:space:confluence: {}
+    read:cmdb-object:jira: {}
+    read:confluence-content.summary: {}
+    read:graph:issue:jira: {}
+    read:graph:issue-status:jira: {}
+    read:graph:goal:atlassian: {}
+    read:graph:user:atlassian: {}
+    read:graph:page:confluence: {}
+    read:object:jira: {}
+    write:object:jira: {}
+    delete:object:jira: {}
+  external:
+    fetch:
+      backend:
+        - remote: gemini
+        - remote: openai
+        - remote: anthropic
+        - remote: grok
+        - remote: openrouter
+  content:
+    styles:
+      - unsafe-inline
+remotes:
+  - key: gemini
+    baseUrl: https://generativelanguage.googleapis.com
+    operations:
+      - fetch
+  - key: openai
+    baseUrl: https://api.openai.com
+    operations:
+      - fetch
+  - key: anthropic
+    baseUrl: https://api.anthropic.com
+    operations:
+      - fetch
+  - key: grok
+    baseUrl: https://api.x.ai
+    operations:
+      - fetch
+  - key: openrouter
+    baseUrl: https://openrouter.ai
+    operations:
+      - fetch
+app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/2a9c4a4b-c82f-4544-b58e-79ba169e2a23
+  rovo:
+    tag: peetu
+    description: Drafts pursuits, design packages, and client replies. An engineer approves before issue.
+    keywords:
+      - infrastructure
+      - engineering
+      - review
