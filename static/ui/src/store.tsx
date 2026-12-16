@@ -81,3 +81,28 @@ export function PeetuProvider({ children }: { children: ReactNode }) {
       setPending("");
     }
   }
+
+  async function loadProject(key: string) {
+    await once("loadProject", async () => {
+      const loaded = await ask<ProjectWork>("loadProject", { projectKey: key });
+      setProjectKey(key);
+      setWork(loaded);
+      setMonitor(null);
+      try {
+        localStorage.setItem(PROJECT_KEY, key);
+      } catch {
+        /* The choice lasts for this view. */
+      }
+    });
+  }
+
+  useEffect(() => {
+    let cancel = false;
+    ask<Session>("session", {})
+      .then((found) => {
+        if (cancel) return;
+        setSession(found);
+        setStatus("ready");
+        let saved = "";
+        try {
+          saved = localStorage.getItem(PROJECT_KEY) || "";
