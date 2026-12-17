@@ -129,3 +129,28 @@ export function PursuitsPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               <span className="capitalize">{selected.sector}</span> work in {selected.region}, worth <span className="tabular-nums">{money(selected.value || 0, selected.currency)}</span>, due <span className="tabular-nums">{selected.deadline}</span>.
             </p>
+          </div>
+          {selected.agent || selected.why ? <Output text={selected.agent || selected.why || ""} /> : <p className="text-sm text-muted-foreground">Not screened yet.</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" disabled={selected.status === "in-review"} loading={store.pending === `bid:${selected.key}`} onClick={() => void store.act("bid", { issueKey: selected.key })}>
+              Write go or no-go
+            </Button>
+          </div>
+          {checks ? (
+            <Table>
+              <THead>
+                <tr>
+                  <Th>Check</Th>
+                  <Th>Result</Th>
+                </tr>
+              </THead>
+              <tbody>
+                {checks.map((check) => (
+                  <Tr key={check.item}>
+                    <Td>{check.item}</Td>
+                    <Td>
+                      <Badge tone={check.met ? "success" : "danger"}>{check.met ? "Met" : "Not met"}</Badge>
+                    </Td>
+                  </Tr>
+                ))}
+              </tbody>
