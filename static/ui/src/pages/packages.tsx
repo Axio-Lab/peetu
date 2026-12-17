@@ -99,3 +99,28 @@ function PackageDetail({ item }: { item: WorkItem }) {
         <h2 className="break-words text-xl font-medium">
           <OpenLink url={`/browse/${item.key}`}>
             <Key>{item.key}</Key> {item.client}: {item.scope}
+          </OpenLink>
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">{item.summary}</p>
+      </div>
+      <TabsRoot value={tab} onValueChange={setTab}>
+        <TabsList aria-label="Package sections">
+          {SECTIONS.map((section) => (
+            <TabsTrigger key={section.value} value={section.value}>
+              {section.label}
+              {done(section.value) ? <Check className="h-4 w-4 text-success" aria-label="drafted" /> : null}
+            </TabsTrigger>
+          ))}
+          <TabsTrigger value="evidence">Evidence</TabsTrigger>
+          <TabsTrigger value="review">Review</TabsTrigger>
+        </TabsList>
+        {SECTIONS.map((section) => {
+          const part = item.drafts?.[section.value];
+          return (
+            <TabsContent key={section.value} value={section.value}>
+              <Card className="flex flex-col gap-4 p-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button variant={part ? "secondary" : "default"} loading={store.pending === `${section.value}:${item.key}`} disabled={locked || Boolean(missing[section.value])} onClick={() => void store.act(section.value, { issueKey: item.key })}>
+                    {part ? `${section.action} again` : section.action}
+                  </Button>
+                  {locked ? <p className="text-sm text-muted-foreground">{item.status === "issued" ? "This package is issued." : "This package is with the engineer."}</p> : null}
