@@ -55,3 +55,28 @@ export function parseDraft(text: string): Block[] {
   }
   return blocks;
 }
+
+// Links what can be opened: a trailing URL becomes a link on the words before it, and work item keys open in Jira.
+function Inline({ text, keys = true }: { text: string; keys?: boolean }) {
+  const source = text.match(/^(.*?)\s+(https?:\/\/\S+)$/);
+  if (source) {
+    const [, words, url] = source;
+    const label = words.match(/^([A-Z][A-Za-z ]{1,28}):\s+(.+)$/);
+    return label ? (
+      <>
+        <span className="text-muted-foreground">{label[1]}: </span>
+        <OpenLink url={url}>{withKeys(label[2], false)}</OpenLink>
+      </>
+    ) : (
+      <OpenLink url={url}>{withKeys(words, false)}</OpenLink>
+    );
+  }
+  const parts: ReactNode[] = [];
+  text.split(URL_PATTERN).forEach((part, index) => {
+    if (index % 2) parts.push(<OpenLink key={index} url={part}>{part.replace(/^https?:\/\//, "")}</OpenLink>);
+    else if (part) parts.push(...withKeys(part, keys && !/^Assets:/.test(text.trim()), index));
+  });
+  return <>{parts}</>;
+}
+
+function withKeys(text: string, link: boolean, offset = 0): ReactNode[] {
