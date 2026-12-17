@@ -118,3 +118,15 @@ function AppRoutes() {
     </Routes>
   );
 }
+
+export function App() {
+  return (
+    <ToastProvider>
+      <PeetuProvider>
+        <AppRouter>
+          <AppRoutes />
+        </AppRouter>
+      </PeetuProvider>
+    </ToastProvider>
+  );
+}
