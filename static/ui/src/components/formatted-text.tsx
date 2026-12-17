@@ -130,3 +130,26 @@ export function FormattedText({ text }: { text: string }) {
                   </dd>
                 </div>
               ))}
+            </dl>
+          );
+        if (block.kind === "list") {
+          const List = block.ordered ? "ol" : "ul";
+          return (
+            <List key={index} className={`flex flex-col gap-1 pl-5 tabular-nums ${block.ordered ? "list-decimal" : "list-disc marker:text-muted-foreground"}`}>
+              {block.items.map((item, itemIndex) => (
+                <li key={itemIndex}>
+                  <ListItem text={item} />
+                </li>
+              ))}
+            </List>
+          );
+        }
+        return (
+          <p key={index} className="text-pretty">
+            <Inline text={block.text} />
+          </p>
+        );
+      })}
+    </div>
+  );
+}
