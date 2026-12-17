@@ -48,3 +48,28 @@ export function ReviewPage() {
           <Table>
             <THead>
               <tr>
+                <Th>Work</Th>
+                <Th>Client</Th>
+                <Th>Engineer</Th>
+              </tr>
+            </THead>
+            <tbody>
+              {page.slice.map((item) => (
+                <Tr key={item.key} className={selected?.key === item.key ? "bg-secondary" : "cursor-pointer hover:bg-accent"} onClick={() => setSelectedId(item.key)}>
+                  <Td className="font-medium">{item.key}</Td>
+                  <Td>{item.client}</Td>
+                  <Td>{item.engineer?.name || "Unassigned"}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination page={page.page} pages={page.pages} onPage={page.setPage} />
+        </div>
+      )}
+      {selected ? <ReviewDetail key={selected.key} item={selected} /> : null}
+    </div>
+  );
+}
+
+function ReviewDetail({ item }: { item: WorkItem }) {
+  const [tab, setTab] = useState("decision");
