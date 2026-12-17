@@ -234,3 +234,32 @@ function Ideas() {
             <tbody>
               {page.slice.map((idea) => (
                 <Tr key={idea.key}>
+                  <Td className="whitespace-normal">
+                    <OpenLink url={`/browse/${idea.key}`}>
+                      {idea.key} {idea.summary}
+                    </OpenLink>
+                  </Td>
+                  <Td className="tabular-nums">{money(idea.value || 0, idea.currency)}</Td>
+                  <Td className="whitespace-normal">
+                    {idea.listed ? "Matches. " : "Does not match. "}
+                    <span className="text-muted-foreground">{idea.why}</span>
+                  </Td>
+                  <Td>
+                    {idea.pursuit ? (
+                      <OpenLink url={`/browse/${idea.pursuit}`}>{idea.pursuit}</OpenLink>
+                    ) : (
+                      <Button variant="secondary" disabled={!idea.listed} loading={store.pending === `promote:${idea.key}`} onClick={() => void store.act("promote", { ideaKey: idea.key })}>
+                        Create pursuit
+                      </Button>
+                    )}
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination page={page.page} pages={page.pages} onPage={page.setPage} />
+        </div>
+      )}
+    </section>
+  );
+}
