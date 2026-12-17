@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+import { Badge, Button, Card, Key } from "../components/ui";
+import { OpenLink } from "../components/evidence";
+import { Dropdown } from "../components/ui/dropdown";
+import { Pagination, usePage } from "../components/ui/pagination";
+import { Table, THead, Td, Th, Tr } from "../components/ui/table";
+import { Output } from "../components/draft-parts";
+import { Textarea } from "../components/ui/textarea";
+import { usePeetu, useWork } from "../store";
+import type { ClientRequest } from "../types";
+
+export function RequestsPage() {
+  const work = useWork();
+  const [selectedKey, setSelectedKey] = useState("");
+  const page = usePage(work.requests, `${work.workspace.serviceProject}-${work.requests.length}`);
+  const selected = work.requests.find((request) => request.key === selectedKey) || work.requests[0];
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-medium tracking-tight">Requests</h1>
+        <p className="max-w-prose text-sm text-muted-foreground">Open client requests from Jira Service Management that name a client in this project. Peetu drafts the reply as an internal note. An engineer checks it, sends it to the client, and resolves the request here.</p>
+      </div>
+      {work.requests.length === 0 ? (
+        <Card className="p-4">
+          <p className="text-sm">{work.workspace.serviceProject ? `No open request in ${work.workspace.serviceProject} names a client in this project.` : "Choose the service project that receives client requests in Settings."}</p>
