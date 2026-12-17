@@ -148,3 +148,10 @@ function Decision({ item, parts }: { item: WorkItem; parts: string[] }) {
           </Button>
         </div>
       ) : null}
+      {item.kind === "package" && item.status !== "approved" && item.status !== "issued" ? <p className="text-sm text-muted-foreground">The package can be issued only after the engineer approves it.</p> : null}
+      {item.status === "issued" ? (
+        <p className="text-sm">{item.transmittal ? <OpenLink url={item.transmittal.url}>{item.transmittal.title}</OpenLink> : "Issued by the project team."}</p>
+      ) : null}
+    </Card>
+  );
+}
