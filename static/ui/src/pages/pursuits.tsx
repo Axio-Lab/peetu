@@ -179,3 +179,33 @@ export function PursuitsPage() {
             {gap.product} was not read. {gap.reason}
           </p>
         ))}
+        {store.monitor && store.monitor.changes.length > 0 ? (
+          <div className="flex flex-col gap-3">
+            <Table>
+              <THead>
+                <tr>
+                  <Th>When</Th>
+                  <Th>Account</Th>
+                  <Th>Change</Th>
+                </tr>
+              </THead>
+              <tbody>
+                {changes.slice.map((change) => (
+                  <Tr key={`${change.at}-${change.text}`}>
+                    <Td className="tabular-nums">{change.at.slice(0, 10)}</Td>
+                    <Td>{change.account}</Td>
+                    <Td className="whitespace-normal">
+                      <span className={change.kind === "deadline" ? "rev" : undefined}>{change.text}</span>
+                      <span className="block text-xs capitalize text-muted-foreground">{change.kind}</span>
+                    </Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </Table>
+            <Pagination page={changes.page} pages={changes.pages} onPage={changes.setPage} />
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+}
