@@ -73,3 +73,28 @@ export function ReviewPage() {
 
 function ReviewDetail({ item }: { item: WorkItem }) {
   const [tab, setTab] = useState("decision");
+  const parts = Object.keys(PART_LABELS).filter((kind) => item.drafts?.[kind]?.text);
+  return (
+    <section className="flex flex-col gap-4" aria-label={`${item.key} review`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="break-words text-xl font-medium">
+            <OpenLink url={`/browse/${item.key}`}>
+              <Key>{item.key}</Key> {item.client}
+            </OpenLink>
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{item.scope}</p>
+        </div>
+        <Badge tone={item.status === "approved" || item.status === "issued" ? "success" : item.status === "returned" ? "danger" : "warning"}>{item.engineer ? item.engineer.name : "Unassigned"}</Badge>
+      </div>
+      <TabsRoot value={tab} onValueChange={setTab}>
+        <TabsList aria-label="Review sections">
+          <TabsTrigger value="decision">Decision</TabsTrigger>
+          {parts.map((kind) => (
+            <TabsTrigger key={kind} value={kind}>
+              {PART_LABELS[kind]}
+            </TabsTrigger>
+          ))}
+          {item.status !== "issued" ? <TabsTrigger value="evidence">Evidence</TabsTrigger> : null}
+        </TabsList>
+        <TabsContent value="decision">
