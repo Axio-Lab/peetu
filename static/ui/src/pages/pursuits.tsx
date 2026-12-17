@@ -54,3 +54,28 @@ export function PursuitsPage() {
   function toggle(list: string[], value: string) {
     return list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value];
   }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-medium tracking-tight">Pursuits</h1>
+        <p className="max-w-prose text-sm text-muted-foreground">Shortlist the opportunities that match the firm, then write a go or no-go.</p>
+      </div>
+      <Card className="flex flex-col gap-4 p-4">
+        <MultiTabs label="Sectors" values={criteria.sectors} options={sectorOptions} onToggle={(value) => setCriteria({ ...criteria, sectors: toggle(criteria.sectors, value) })} />
+        <MultiTabs label="Regions" values={criteria.regions} options={regionOptions} onToggle={(value) => setCriteria({ ...criteria, regions: toggle(criteria.regions, value) })} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Minimum value">
+            <input className={`${controlClass} tabular-nums`} type="text" inputMode="numeric" autoComplete="off" value={criteria.minValue.toLocaleString("en-GB")} onChange={(event) => setCriteria({ ...criteria, minValue: Number(event.target.value.replace(/\D/g, "")) })} />
+          </Field>
+          <Field label="Maximum value">
+            <input className={`${controlClass} tabular-nums`} type="text" inputMode="numeric" autoComplete="off" value={criteria.maxValue.toLocaleString("en-GB")} onChange={(event) => setCriteria({ ...criteria, maxValue: Number(event.target.value.replace(/\D/g, "")) })} />
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button disabled={changed || !work.pursuits.length} loading={store.pending === "screen"} onClick={() => void store.act("screen")}>
+            Run screener
+          </Button>
+          {changed ? (
+            <Button variant="secondary" disabled={!work.canConfigure} loading={store.pending === "saveWorkspace"} onClick={() => void store.saveWorkspace({ criteria })}>
+              Save criteria
