@@ -74,3 +74,28 @@ export function PackagesPage() {
   );
 }
 
+type Section = "brief" | "diagram" | "calculation";
+
+const SECTIONS: { value: Section; label: string; action: string; empty: string }[] = [
+  { value: "brief", label: "Brief", action: "Prepare brief", empty: "The brief gathers open items, what to raise with the client, and the pages and assets Peetu read." },
+  { value: "diagram", label: "Diagram", action: "Draft diagram", empty: "The diagram is drawn from the Components line on the work item." },
+  { value: "calculation", label: "Calculation", action: "Run calculation", empty: "The calculation follows the Method line and checks each input against the Confluence pages." },
+];
+
+function PackageDetail({ item }: { item: WorkItem }) {
+  const store = usePeetu();
+  const [tab, setTab] = useState<string>("brief");
+  const locked = item.status === "issued" || item.status === "in-review";
+  const missing: Record<Section, string> = {
+    brief: "",
+    diagram: item.components?.length ? "" : "Add a Components line to the work item to draw the diagram.",
+    calculation: item.method ? "" : "Add a Method line to the work item to run the calculation.",
+  };
+  const done = (section: Section) => Boolean(item.drafts?.[section]?.text);
+
+  return (
+    <section className="flex flex-col gap-4" aria-label={`${item.key} package`}>
+      <div>
+        <h2 className="break-words text-xl font-medium">
+          <OpenLink url={`/browse/${item.key}`}>
+            <Key>{item.key}</Key> {item.client}: {item.scope}
