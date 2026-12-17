@@ -49,3 +49,28 @@ export function PackagesPage() {
               <tr>
                 <Th>Key</Th>
                 <Th>Client</Th>
+                <Th>Scope</Th>
+                <Th>Status</Th>
+              </tr>
+            </THead>
+            <tbody>
+              {page.slice.map((item) => (
+                <Tr key={item.key} className={selected?.key === item.key ? "bg-secondary" : "cursor-pointer hover:bg-accent"} onClick={() => setSelectedKey(item.key)}>
+                  <Td className="font-medium">{item.key}</Td>
+                  <Td>{item.client}</Td>
+                  <Td className="whitespace-normal">{item.scope}</Td>
+                  <Td>
+                    <Badge tone={tone(item.status)}>{label(item.status)}</Badge>
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination page={page.page} pages={page.pages} onPage={page.setPage} />
+        </div>
+      )}
+      {selected ? <PackageDetail key={selected.key} item={selected} /> : null}
+    </div>
+  );
+}
+
