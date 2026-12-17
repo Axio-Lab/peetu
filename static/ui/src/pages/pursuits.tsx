@@ -104,3 +104,28 @@ export function PursuitsPage() {
               {page.slice.map((item) => (
                 <Tr key={item.key} className={selected?.key === item.key ? "bg-secondary" : "cursor-pointer hover:bg-accent"} onClick={() => setSelectedKey(item.key)}>
                   <Td className="font-medium">{item.client}</Td>
+                  <Td className="whitespace-normal">{item.scope}</Td>
+                  <Td className="tabular-nums">{money(item.value || 0, item.currency)}</Td>
+                  <Td className="tabular-nums">{item.deadline}</Td>
+                  <Td>
+                    <Badge tone={statusTone(item)}>{statusLabel(item)}</Badge>
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination page={page.page} pages={page.pages} onPage={page.setPage} />
+        </div>
+      )}
+      {selected ? (
+        <Card className="flex flex-col gap-4 p-4">
+          <div>
+            <h2 className="break-words text-lg font-medium">
+              <OpenLink url={`/browse/${selected.key}`}>
+                <Key>{selected.key}</Key> {selected.client}
+              </OpenLink>
+            </h2>
+            <p className="mt-1 text-sm">{selected.scope}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <span className="capitalize">{selected.sector}</span> work in {selected.region}, worth <span className="tabular-nums">{money(selected.value || 0, selected.currency)}</span>, due <span className="tabular-nums">{selected.deadline}</span>.
+            </p>
