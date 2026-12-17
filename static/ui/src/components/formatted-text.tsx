@@ -80,3 +80,28 @@ function Inline({ text, keys = true }: { text: string; keys?: boolean }) {
 }
 
 function withKeys(text: string, link: boolean, offset = 0): ReactNode[] {
+  return text.split(KEY_PATTERN).map((part, index) => {
+    if (!(index % 2)) return part;
+    return link ? (
+      <OpenLink key={`${offset}-${index}`} url={`/browse/${part}`}>
+        <Key>{part}</Key>
+      </OpenLink>
+    ) : (
+      <Key key={`${offset}-${index}`}>{part}</Key>
+    );
+  });
+}
+
+// "Client request: RFI-4 …" reads as a source type and the source itself, like the Confluence lines.
+function ListItem({ text }: { text: string }) {
+  const label = text.match(/^(Client request|Assets|Discovery idea|Linked work|Goal|Teamwork Graph|Not read):\s+(.+)$/);
+  if (!label || /\shttps?:\/\/\S+$/.test(text)) return <Inline text={text} />;
+  return (
+    <>
+      <span className="text-muted-foreground">{label[1]}: </span>
+      <Inline text={label[2]} keys={label[1] !== "Assets"} />
+    </>
+  );
+}
+
+export function FormattedText({ text }: { text: string }) {
