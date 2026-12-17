@@ -154,3 +154,28 @@ export function PursuitsPage() {
                   </Tr>
                 ))}
               </tbody>
+            </Table>
+          ) : null}
+          {selected.draft?.text ? <Output text={selected.draft.text} /> : null}
+          <ReviewForm key={selected.key} item={selected} />
+        </Card>
+      ) : null}
+      {selected ? <EvidencePanel issueKey={selected.key} /> : null}
+      <Ideas />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-medium">Accounts</h2>
+        <p className="max-w-prose text-sm text-muted-foreground">New tenders, moved deadlines, status changes, client requests, and updated pages.</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <Field label="Changes since">
+            <input className={controlClass} type="date" value={since} onChange={(event) => setSince(event.target.value)} />
+          </Field>
+          <Button variant="secondary" disabled={!since} loading={store.pending === "monitor"} onClick={() => void store.act("monitor", { since })}>
+            Check accounts
+          </Button>
+        </div>
+        {store.monitor ? <p className="max-w-prose whitespace-pre-line text-sm">{store.monitor.narrative}</p> : null}
+        {store.monitor?.unavailable.map((gap) => (
+          <p key={gap.product} className="text-sm text-destructive">
+            {gap.product} was not read. {gap.reason}
+          </p>
+        ))}
