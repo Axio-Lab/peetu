@@ -23,3 +23,35 @@ export function parseDraft(text: string): Block[] {
     const last = blocks[blocks.length - 1];
     if (!line) {
       heading = "";
+      fresh = true;
+      continue;
+    }
+    const joins = !fresh;
+    fresh = false;
+    if (line.startsWith("- ")) {
+      const item = line.slice(2);
+      if (last?.kind === "list") last.items.push(item);
+      else blocks.push({ kind: "list", ordered: /^steps$/i.test(heading), items: [item] });
+      continue;
+    }
+    if (/^[A-Z][^:]{0,40}:$/.test(line)) {
+      heading = line.slice(0, -1);
+      blocks.push({ kind: "heading", text: heading });
+      continue;
+    }
+    const pair = line.match(LABEL_PATTERN);
+    // A label with a short value is a field; a long one is a sentence the writer started with a label.
+    if (pair && !/https?:$/.test(pair[1]) && pair[2].length <= 90) {
+      if (/^result$/i.test(pair[1])) {
+        blocks.push({ kind: "result", label: pair[1], value: pair[2] });
+        continue;
+      }
+      if (last?.kind === "pairs") last.pairs.push({ label: pair[1], value: pair[2] });
+      else blocks.push({ kind: "pairs", pairs: [{ label: pair[1], value: pair[2] }] });
+      continue;
+    }
+    if (last?.kind === "paragraph" && !heading && joins) last.text += ` ${line}`;
+    else blocks.push({ kind: "paragraph", text: line });
+  }
+  return blocks;
+}
