@@ -79,3 +79,28 @@ export function PursuitsPage() {
           {changed ? (
             <Button variant="secondary" disabled={!work.canConfigure} loading={store.pending === "saveWorkspace"} onClick={() => void store.saveWorkspace({ criteria })}>
               Save criteria
+            </Button>
+          ) : null}
+          {changed ? <p className="text-sm text-muted-foreground">{work.canConfigure ? "Save the criteria before you screen." : "Only a project administrator can change the criteria."}</p> : null}
+        </div>
+      </Card>
+      {work.pursuits.length === 0 ? (
+        <Card className="p-4">
+          <p className="text-sm">No pursuits in this project. Label a work item peetu and put Client, Scope, Sector, Region, Value, and Deadline lines in its description.</p>
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Table>
+            <THead>
+              <tr>
+                <Th>Client</Th>
+                <Th>Scope</Th>
+                <Th>Value</Th>
+                <Th>Deadline</Th>
+                <Th>Status</Th>
+              </tr>
+            </THead>
+            <tbody>
+              {page.slice.map((item) => (
+                <Tr key={item.key} className={selected?.key === item.key ? "bg-secondary" : "cursor-pointer hover:bg-accent"} onClick={() => setSelectedKey(item.key)}>
+                  <Td className="font-medium">{item.client}</Td>
