@@ -24,3 +24,28 @@ function label(status: string) {
   if (status === "issued") return "Issued";
   return "Draft";
 }
+
+export function PackagesPage() {
+  const store = usePeetu();
+  const { packages } = useWork();
+  const [selectedKey, setSelectedKey] = useState("");
+  const selected = packages.find((item) => item.key === selectedKey) || packages[0];
+  const page = usePage(packages, `${store.projectKey}-${packages.length}`);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-medium tracking-tight">Packages</h1>
+        <p className="max-w-prose text-sm text-muted-foreground">Draft the brief, the diagram, and the calculation. An engineer reviews them before the package is issued.</p>
+      </div>
+      {packages.length === 0 ? (
+        <Card className="p-4">
+          <p className="text-sm">No packages in this project. Label a work item peetu and kind-package, and put the method and components in the description.</p>
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Table>
+            <THead>
+              <tr>
+                <Th>Key</Th>
+                <Th>Client</Th>
