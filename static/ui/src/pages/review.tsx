@@ -98,3 +98,28 @@ function ReviewDetail({ item }: { item: WorkItem }) {
           {item.status !== "issued" ? <TabsTrigger value="evidence">Evidence</TabsTrigger> : null}
         </TabsList>
         <TabsContent value="decision">
+          <Decision item={item} parts={parts} />
+        </TabsContent>
+        {parts.map((kind) => (
+          <TabsContent key={kind} value={kind}>
+            <Card className="p-4">
+              <DraftPartView part={item.drafts![kind]} />
+            </Card>
+          </TabsContent>
+        ))}
+        {item.status !== "issued" ? (
+          <TabsContent value="evidence">
+            <EvidencePanel issueKey={item.key} />
+          </TabsContent>
+        ) : null}
+      </TabsRoot>
+    </section>
+  );
+}
+
+function listed(parts: string[]) {
+  const names = parts.map((kind) => PART_LABELS[kind].toLowerCase());
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+}
+
+function Decision({ item, parts }: { item: WorkItem; parts: string[] }) {
