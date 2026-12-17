@@ -123,3 +123,28 @@ function listed(parts: string[]) {
 }
 
 function Decision({ item, parts }: { item: WorkItem; parts: string[] }) {
+  const store = usePeetu();
+  const mine = item.engineer?.id === store.actorId;
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <p className="max-w-prose text-sm text-muted-foreground">
+        {!parts.length ? "No sections were drafted." : item.status === "in-review" ? `Read the ${listed(parts)} in the tabs above, and check the evidence, before you decide.` : `The ${listed(parts)} are in the tabs above.`}
+      </p>
+      {item.status === "in-review" && !mine ? <p className="text-sm">Only {item.engineer?.name} can approve this or send it back.</p> : null}
+      {item.status === "in-review" && mine ? (
+        <div className="flex flex-wrap gap-2">
+          <Button loading={store.pending === `decide:approve:${item.key}`} onClick={() => void store.act("decide", { issueKey: item.key, decision: "approve" })}>
+            Approve
+          </Button>
+          <Button variant="secondary" loading={store.pending === `decide:return:${item.key}`} onClick={() => void store.act("decide", { issueKey: item.key, decision: "return" })}>
+            Send back
+          </Button>
+        </div>
+      ) : null}
+      {item.kind === "package" && item.status === "approved" ? (
+        <div>
+          <Button loading={store.pending === `issue:${item.key}`} onClick={() => void store.act("issue", { issueKey: item.key })}>
+            Record the issue
+          </Button>
+        </div>
+      ) : null}
