@@ -105,3 +105,28 @@ function ListItem({ text }: { text: string }) {
 }
 
 export function FormattedText({ text }: { text: string }) {
+  const blocks = parseDraft(text);
+  return (
+    <div className="flex max-w-prose flex-col gap-3 text-sm [overflow-wrap:anywhere]">
+      {blocks.map((block, index) => {
+        if (block.kind === "heading") return <h4 key={index} className="mt-2 font-medium first:mt-0">{block.text}</h4>;
+        if (block.kind === "result")
+          return (
+            <p key={index} className="flex items-baseline gap-3 rounded-md bg-secondary px-4 py-3">
+              <span className="text-muted-foreground">{block.label}</span>
+              <span className="text-xl font-medium tabular-nums">
+                <Inline text={block.value} />
+              </span>
+            </p>
+          );
+        if (block.kind === "pairs")
+          return (
+            <dl key={index} className="grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-4 gap-y-1">
+              {block.pairs.map((pair) => (
+                <div key={pair.label} className="contents">
+                  <dt className="text-muted-foreground">{pair.label}</dt>
+                  <dd className="tabular-nums">
+                    <Inline text={pair.value} />
+                  </dd>
+                </div>
+              ))}
