@@ -124,3 +124,34 @@ function PackageDetail({ item }: { item: WorkItem }) {
                     {part ? `${section.action} again` : section.action}
                   </Button>
                   {locked ? <p className="text-sm text-muted-foreground">{item.status === "issued" ? "This package is issued." : "This package is with the engineer."}</p> : null}
+                </div>
+                {missing[section.value] ? <p className="text-sm text-muted-foreground">{missing[section.value]}</p> : null}
+                {part?.text ? <DraftPartView part={part} /> : <p className="max-w-prose text-sm text-muted-foreground">{section.empty}</p>}
+              </Card>
+            </TabsContent>
+          );
+        })}
+        <TabsContent value="evidence">
+          <EvidencePanel issueKey={item.key} />
+        </TabsContent>
+        <TabsContent value="review">
+          <Card className="flex flex-col gap-4 p-4">
+            <p className="max-w-prose text-sm text-muted-foreground">
+              {item.draft ? `The engineer receives the ${joined(Object.keys(item.drafts || {})) || "draft"} together.` : "Write at least one section before you send the package for review."}
+            </p>
+            {item.transmittal ? (
+              <p className="text-sm">
+                <OpenLink url={item.transmittal.url}>{item.transmittal.title}</OpenLink>
+              </p>
+            ) : null}
+            <ReviewForm item={item} />
+          </Card>
+        </TabsContent>
+      </TabsRoot>
+    </section>
+  );
+}
+
+function joined(names: string[]) {
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] || "";
+}
