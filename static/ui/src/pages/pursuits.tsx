@@ -209,3 +209,28 @@ export function PursuitsPage() {
     </div>
   );
 }
+
+function Ideas() {
+  const store = usePeetu();
+  const { ideas, workspace } = useWork();
+  const page = usePage(ideas, `${workspace.discoveryProject}-${ideas.length}`);
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-medium">Early opportunities</h2>
+      <p className="max-w-prose text-sm text-muted-foreground">Ideas from Jira Product Discovery that name a client, checked against the firm's criteria.</p>
+      {ideas.length === 0 ? (
+        <p className="text-sm">{workspace.discoveryProject ? `No open idea in ${workspace.discoveryProject} has a Client line.` : "Choose the discovery project in Settings."}</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Table>
+            <THead>
+              <tr>
+                <Th>Idea</Th>
+                <Th>Value</Th>
+                <Th>Fit</Th>
+                <Th>Pursuit</Th>
+              </tr>
+            </THead>
+            <tbody>
+              {page.slice.map((idea) => (
+                <Tr key={idea.key}>
