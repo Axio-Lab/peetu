@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+import { Badge, Button, Card, controlClass, Field } from "../components/ui";
+import { Dropdown } from "../components/ui/dropdown";
+import { ProviderIcon } from "../components/ui/provider-icon";
+import { Spinner } from "../components/ui/spinner";
+import { usePeetu } from "../store";
+import type { Connection, Workspace } from "../types";
+
+export function SettingsPage() {
+  const store = usePeetu();
+  const [apiKey, setApiKey] = useState("");
+  const active = store.ai.providers.find((provider) => provider.id === store.ai.provider) || store.ai.providers[0];
+  const profile = store.profile;
+
+  return (
+    <div className="flex max-w-2xl flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-medium tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">The products Peetu reads, your profile, and the model that writes the drafts.</p>
+      </div>
+      <Connections />
+      <Card className="flex flex-col gap-4 p-4">
+        <h2 className="text-lg font-medium">Profile</h2>
+        {profile ? (
+          <div className="flex items-center gap-4">
