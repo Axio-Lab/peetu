@@ -78,3 +78,33 @@ export function SettingsPage() {
     </div>
   );
 }
+
+const PRODUCTS = [
+  { id: "jira", name: "Jira", use: "Pursuits, packages, and reviews." },
+  { id: "confluence", name: "Confluence", use: "Specifications to read, and the transmittal when a package is issued.", field: "spaceKey" },
+  { id: "service", name: "Jira Service Management", use: "Client requests to answer. A linked request holds its package.", field: "serviceProject" },
+  { id: "discovery", name: "Jira Product Discovery", use: "Early opportunities to turn into pursuits.", field: "discoveryProject" },
+  { id: "assets", name: "Assets", use: "The client equipment named on a Systems line in a package." },
+  {
+    id: "graph",
+    name: "Teamwork Graph",
+    use: "Reads who wrote each source page and what else is linked to a package. Publishes each drafted package, with its status and approving engineer, so Rovo Search and Chat can answer from it.",
+  },
+] as const;
+
+function Connections() {
+  const store = usePeetu();
+  const [found, setFound] = useState<Connection[] | null>(null);
+  const [error, setError] = useState("");
+  const { readConnections } = store;
+
+  useEffect(() => {
+    let cancel = false;
+    readConnections()
+      .then((list) => !cancel && setFound(list))
+      .catch((failure: Error) => !cancel && setError(failure.message));
+    return () => {
+      cancel = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
