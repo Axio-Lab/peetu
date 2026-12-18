@@ -55,3 +55,28 @@ export function RequestsPage() {
     </div>
   );
 }
+
+function RequestCard({ request }: { request: ClientRequest }) {
+  const store = usePeetu();
+  const { packages } = useWork();
+  const options = packages.filter((item) => item.client === request.client && item.status !== "issued");
+  const [packageKey, setPackageKey] = useState(options[0]?.key || "");
+  return (
+    <Card className="flex flex-col gap-4 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-lg font-medium">
+          <OpenLink url={`/browse/${request.key}`}>
+            <Key>{request.key}</Key> {request.summary}
+          </OpenLink>
+        </h2>
+        <Badge tone={request.linked ? "warning" : "neutral"}>{request.linked ? `Holds ${request.itemKey}` : "Not linked"}</Badge>
+      </div>
+      <p className="whitespace-pre-line text-sm">{request.description || "No description."}</p>
+      <div>
+        <Button loading={store.pending === `reply:${request.key}`} onClick={() => void store.act("reply", { requestKey: request.key })}>
+          Draft reply
+        </Button>
+      </div>
+      {request.reply ? <Output text={request.reply} /> : null}
+      <SendReply request={request} />
+      {!request.linked && options.length ? (
