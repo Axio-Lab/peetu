@@ -27,3 +27,28 @@ Apps for Specialized Industries
   - *Reads.* Peetu queries the Teamwork Graph API for who owns the pages behind a package, the work linked to it, and its goals. A reply names the page owner as the person to confirm with.
   - *Writes.* A `graph:connector` (`peetu-graph`) publishes every package as an `atlassian:document`, with its status, its reviewing engineer and its sources. It mirrors Jira permissions, so Rovo Search and Rovo Chat answer from the record only for people who can see the project.
 - **Best Marketplace published app.** Only if you list it or submit it for listing before the deadline. Paste the listing link or the Marketplace review ticket link here. Otherwise leave this bonus out.
+
+---
+
+## About the project
+
+### Inspiration
+
+Consultancies that design railways, airports and energy systems already run their jobs in Jira and Confluence. The slow part is the work in between. A client asks a question. An engineer searches design pages, asset registers and old tickets for the answer. Then someone writes a package that a senior engineer has to sign. Most of that time goes on finding context, not on engineering.
+
+General AI tools don't help much here, for two reasons. They don't know which page is the design basis, or who owns it. And in this industry nothing can reach a client without a named engineer's approval. We wanted an assistant that reads the context already in Atlassian and does the draft work, but never sends or approves anything itself.
+
+### What it does
+
+Peetu is a Jira app with four pages, each also available as a Rovo agent:
+
+- **Pursuits.** Screens opportunities from Jira Product Discovery against the firm's sectors, regions and value range. Writes a go or no-go with the checklist and the reason.
+- **Packages.** For a design package, Peetu writes:
+  - the **brief** from the Jira work item, the Confluence design basis and the client's equipment in Assets;
+  - the **calculation** from the firm's method and the inputs on the work item;
+  - the **system diagram**;
+  - the **evidence**: what it read, and from Teamwork Graph, who owns each page and what work is linked.
+
+  When a figure on the work item differs from the design basis, Peetu flags the conflict and leaves the choice to the engineer. In the demo that is an efficiency of 0.74 against 0.70.
+- **Requests.** When a client raises a request in Jira Service Management, Peetu links it to the live package. It also drafts a reply as an internal note, with sources, before anyone opens it. The engineer edits the draft and sends it from their own account. Peetu then resolves the request.
+- **Review.** Peetu assigns a named engineer. Only real people can review, never bots or service accounts, and Peetu cannot approve its own work. A package can be issued only after approval and once every linked client request is closed. Issuing it does three things: closes the Jira work item, writes a transmittal page in Confluence, and publishes the record to Teamwork Graph.
