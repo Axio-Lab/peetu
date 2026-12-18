@@ -75,3 +75,29 @@ Chapter chip: **Who knows this**. Feature chip: **Teamwork Graph**.
 **On screen:** open the Evidence tab and scroll to From Teamwork Graph.
 
 > This is where Teamwork Graph comes in. Peetu asks the graph who owns the pages behind this package and what work is linked to it. It tells me Awoeze worked on the design basis, so that's who confirms the efficiency, and it shows the client's request is linked to this package.
+
+## Peetu in Rovo
+
+Chapter chip: **Ask Peetu anywhere**. Feature chip: **Rovo agents**.
+
+**On screen:** click Ask Rovo, then click the agent name at the top of the panel. Search for "Peetu" so all seven Peetu agents show.
+
+> Peetu also lives in Rovo, as seven agents: Screener, Bid, Prep, Diagram, Calculation, Requests and Monitor. One for every stage of the work.
+
+**On screen:** choose **Peetu Requests**. Type "Draft a reply to client request RFI-…", using the new request's key. When the Draft client reply card appears, click Confirm.
+
+> I'll ask Peetu Requests to answer the client. It shows me the action before it runs, I confirm, and it drafts the reply from the package, the design basis and Teamwork Graph. It saves the draft as an internal note, so the client sees nothing yet.
+
+## Reply and resolve
+
+Chapter chip: **Answer the client**. Feature chip: **Jira sync**.
+
+**On screen:** close Rovo. In Peetu, open Requests and select the new request. The reply box is filled from the draft.
+
+> Back in Peetu, the draft is waiting for me. Every claim has its source: the 70 percent from the design basis, the 74 on the work item, the two 37 kilowatt pumps from Assets, and Awoeze as the engineer to confirm with.
+
+**On screen:** edit one sentence in the reply box, then click **Send to client and resolve**.
+
+> I check it, change what I want, and send. It goes out from my account as a public reply, and the request is resolved.
+
+**On screen:** switch to the Jira Service Management tab and refresh the request. Show the public reply and the Resolved status.
