@@ -52,3 +52,21 @@ Requirement: Airside safety plan | met | Plan approved
 A pursuit also takes `Sector`, `Region`, `Value`, `Currency`, `Deadline`, and `Classified`.
 
 ## How a package moves
+
+1. Peetu writes the draft on the Jira work item.
+2. Peetu assigns the engineer and leaves the work waiting for review.
+3. The engineer checks the draft, the diagram, the calculation, and what Peetu read, then approves it or sends it back. If the inputs changed after the calculation, Peetu asks for it to be run again first.
+4. The package can be issued only after that approval, and only when every client request linked to it is closed.
+5. Recording the issue moves the work item to done and creates a transmittal page in Confluence.
+
+Peetu does not approve its own work. Peetu does not send the package to the client.
+
+## Who uses it
+
+On an airport job, the package manager asks whether the terminal-systems package can go to the client. On a railway job, the discipline lead asks what is holding the signalling package. On an energy job, the project director asks the same question of the substation package before the issue date. The answer stays on the work item.
+
+## Scope
+
+Peetu covers pursuits and design packages that the consultancy already tracks in Jira, with the specification and review comments in Confluence.
+
+Drawings, models, and submittals stay in the project system the firm already uses for them. The construction schedule stays in the planning system. Classified work, and defense work that needs a higher authorization than FedRAMP Moderate, is outside Peetu.
