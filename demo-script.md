@@ -23,3 +23,29 @@ Before recording:
 Chapter chip: **Peetu**. Feature chip: **AI workspace for engineering consultancies**.
 
 > Engineering consultancies run on Jira and Confluence, but the real work happens in between: a client asks a question, an engineer digs through design pages, asset registers and old tickets, then writes a package that someone senior has to sign. Peetu is the AI workspace that does that in-between work inside Atlassian, and never sends anything an engineer has not approved.
+
+**On screen:** the Peetu sidebar. Hover over Pursuits, Packages, Requests and Review.
+
+> Four places. Pursuits for winning work, Packages for doing it, Requests for answering clients, and Review for signing it off.
+
+## Pursuits
+
+Chapter chip: **Win the work**. Feature chip: **Jira Product Discovery**.
+
+**On screen:** open Pursuits and show an opportunity with its screening result.
+
+> Opportunities come in from Jira Product Discovery. Peetu screens each one against our capability and capacity, and says whether to bid and why, with the sources it used.
+
+## A client asks a question
+
+Chapter chip: **Answer the client**. Feature chip: **Jira Service Management**.
+
+**On screen:** in the Jira Service Management tab, raise the request in the RFI project: Create, request type Technical support, with the summary and description above. Show it as "Waiting for support".
+
+> A client question has just arrived through our service desk. Pennine Rail want to know which pump efficiency our Calder calculation uses, and what motor it gives.
+
+**On screen:** wait about half a minute, then refresh the request. Show the internal note that begins "Draft reply. Not sent to the client." and the link to INFRA-9.
+
+> Before anyone has touched it, Peetu has linked the request to the live package, revision C, and left a draft reply as an internal note. The client sees none of it.
+
+**On screen:** switch to Peetu and open Requests. Select the new request and show the "Holds INFRA-9" badge.
