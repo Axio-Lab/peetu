@@ -127,3 +127,23 @@ Chapter chip: **Sign it off**. Feature chip: **Human approval**.
 ## Knowledge that stays
 
 Chapter chip: **Knowledge that stays**. Feature chip: **Teamwork Graph connector**.
+
+**On screen:** open Peetu Settings and show the Teamwork Graph card: records published and "Rovo Search: indexed".
+
+> Every package Peetu drafts is published into Teamwork Graph through our own connector, visible only to people who can see the Jira project.
+
+**On screen:** in the Atlassian search bar, type "Peetu engineering record for INFRA-6" and press Enter. Show the Rovo answer at the top.
+
+> So months later, anyone can just search. Rovo answers from the Peetu record: who reviewed it, who approved it, when it was issued, and the flow, head and efficiency, with links back to the work item and the transmittal.
+
+**On screen:** optional. Show the Peetu MCP server answering from an external AI client.
+
+> And through our MCP server, the same tools work from any AI assistant your engineers already use.
+
+## Close
+
+Chapter chip: **Peetu**. Feature chip: **Built on Forge**.
+
+**On screen:** in Peetu, show Review with nothing Waiting, then Requests with nothing open for the client.
+
+> Every client request answered, with its sources. Every package reviewed by a named engineer. And everything in Jira, Confluence and Teamwork Graph, where the team already works. Peetu: the AI workspace for engineering consultancies, built on Forge and running on Atlassian.
