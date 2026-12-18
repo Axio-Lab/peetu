@@ -105,3 +105,14 @@ function SendReply({ request }: { request: ClientRequest }) {
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium">
         Reply to the client
+      </label>
+      <Textarea id={id} value={text} onChange={(event) => setText(event.target.value)} placeholder={request.reply ? undefined : "Draft a reply first, or write your own."} />
+      <p className="text-xs text-muted-foreground">Sent from your account as a public reply on {request.key}. The request is then resolved.</p>
+      <div>
+        <Button disabled={text.trim().length < 20} loading={store.pending === `respond:${request.key}`} onClick={() => void store.act("respond", { requestKey: request.key, text })}>
+          Send to client and resolve
+        </Button>
+      </div>
+    </div>
+  );
+}
