@@ -158,3 +158,19 @@ function PublishGraph({ onDone }: { onDone: (list: Connection[]) => void }) {
     setState({ busy: true, note: "" });
     try {
       const { published } = await store.publishGraph();
+      onDone(await store.readConnections());
+      setState({ busy: false, note: published ? `${published} records sent to Teamwork Graph.` : "Nothing new to send. Connect Peetu in Atlassian Administration first if the count is zero." });
+    } catch (error) {
+      setState({ busy: false, note: error instanceof Error ? error.message : "Teamwork Graph did not answer." });
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="secondary" disabled={state.busy} onClick={() => void publish()}>
+        {state.busy ? <Spinner /> : null}
+        {state.busy ? "Publishing" : "Publish packages now"}
+      </Button>
+      {state.note ? <p className="text-sm text-muted-foreground" role="status">{state.note}</p> : null}
+    </div>
+  );
+}
