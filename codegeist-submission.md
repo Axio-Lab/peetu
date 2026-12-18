@@ -79,3 +79,28 @@ Peetu also reacts on its own. When a Confluence page it relies on changes, it re
 - One flow covers the whole job, from client question to issued package. The engineer always decides, and every step is written back to Jira, Confluence and Teamwork Graph where the team already works.
 - Peetu catches a real engineering conflict between a work item and the design basis. It flags the conflict and leaves the decision to the engineer.
 - A Teamwork Graph integration that both reads and writes, and respects permissions.
+
+### What we learned
+
+Context is most of the job. Once Peetu could see who owns a page and what work it touches, its drafts started naming the right person to confirm with, and engineers trusted them more.
+
+### What's next
+
+- Publish Peetu on the Atlassian Marketplace.
+- Add more calculation methods from firms' own standards.
+- Let firms connect their drawing and model registers as Teamwork Graph sources.
+
+## Built with
+
+forge, javascript, node.js, react, typescript, vite, tailwindcss, jira, confluence, jira-service-management, jira-product-discovery, assets, rovo, teamwork-graph, mcp
+
+## How Peetu meets the technology requirement
+
+Peetu is a Forge app (manifest, Custom UI, functions, triggers) that runs entirely on Forge. It integrates with:
+
+- Jira, Confluence, Jira Service Management, Jira Product Discovery and Assets;
+- Rovo, through seven `rovo:agent`, seven `rovo:skill` and eleven `action` modules;
+- MCP, through a `rovo:mcp` module;
+- Teamwork Graph, read through the API and written through a `graph:connector` module.
+
+---
