@@ -26,3 +26,29 @@ Each of these is a Rovo agent, and each also has a page in the Peetu app in Jira
 | Jira Product Discovery | Ideas that name a client, checked against the firm's criteria and turned into a pursuit on request. |
 | Assets | The client equipment named on a `Systems:` line in the work item, matched by exact name in any object schema. Comes with Jira Service Management. |
 | Rovo | Seven agents, with actions also offered over MCP. |
+
+People keep working in Confluence and Service Management, and Peetu reacts on its own:
+
+- When a client request arrives in the service project, Peetu links it to that client's open work, drafts a reply as an internal note, and comments on the work item. A linked request holds a package until it is closed.
+- When a page in the connected space changes, Peetu checks every package that relies on it. If a figure no longer agrees, it comments on the work item, and it sends back a package that was waiting for review or already approved.
+
+A project admin chooses the Confluence space, the service project, and the discovery project in Settings, and saves the firm's criteria on Pursuits. If a product cannot be read, Peetu names it instead of leaving it out.
+
+## Setting up a work item
+
+Put one fact on each line of the description:
+
+```
+Client: Harbourline Airport Group
+Scope: Pier C LV distribution
+Method: Electrical demand
+Connected load kW: 3150
+Diversity: 0.65
+Components: Utility intake | MV switchgear | Main LV board
+Systems: Airport BIM platform
+Requirement: Airside safety plan | met | Plan approved
+```
+
+A pursuit also takes `Sector`, `Region`, `Value`, `Currency`, `Deadline`, and `Classified`.
+
+## How a package moves
