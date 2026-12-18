@@ -133,3 +133,28 @@ function Connections() {
                 <p className="text-sm">{state?.detail}</p>
                 {product.id === "graph" && store.isAdmin && state?.ok ? <PublishGraph onDone={setFound} /> : null}
                 {field && store.work && state?.ok ? (
+                  <Dropdown
+                    label={`Used by ${store.projectKey}`}
+                    value={store.work.workspace[field]}
+                    disabled={!store.work.canConfigure}
+                    loading={store.pending === "saveWorkspace"}
+                    hint={store.work.canConfigure ? undefined : "Only a project administrator can change this."}
+                    options={[{ value: "", label: "None" }, ...(state.options || []).map((option) => ({ value: option.key, label: `${option.name} (${option.key})` }))]}
+                    onChange={(value) => void store.saveWorkspace({ [field]: value } as Partial<Workspace>)}
+                  />
+                ) : null}
+              </div>
+            );
+          })
+        : null}
+    </Card>
+  );
+}
+
+function PublishGraph({ onDone }: { onDone: (list: Connection[]) => void }) {
+  const store = usePeetu();
+  const [state, setState] = useState<{ busy: boolean; note: string }>({ busy: false, note: "" });
+  const publish = async () => {
+    setState({ busy: true, note: "" });
+    try {
+      const { published } = await store.publishGraph();
