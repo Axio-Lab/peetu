@@ -23,3 +23,35 @@ export function RequestsPage() {
       {work.requests.length === 0 ? (
         <Card className="p-4">
           <p className="text-sm">{work.workspace.serviceProject ? `No open request in ${work.workspace.serviceProject} names a client in this project.` : "Choose the service project that receives client requests in Settings."}</p>
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Table>
+            <THead>
+              <tr>
+                <Th>Request</Th>
+                <Th>Client</Th>
+                <Th>Work item</Th>
+                <Th>Status</Th>
+              </tr>
+            </THead>
+            <tbody>
+              {page.slice.map((request) => (
+                <Tr key={request.key} className={selected?.key === request.key ? "bg-secondary" : "cursor-pointer hover:bg-accent"} onClick={() => setSelectedKey(request.key)}>
+                  <Td className="whitespace-normal font-medium">
+                    <Key>{request.key}</Key> {request.summary}
+                  </Td>
+                  <Td>{request.client}</Td>
+                  <Td>{request.itemKey}</Td>
+                  <Td>{request.status}</Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination page={page.page} pages={page.pages} onPage={page.setPage} />
+        </div>
+      )}
+      {selected ? <RequestCard key={selected.key} request={selected} /> : null}
+    </div>
+  );
+}
