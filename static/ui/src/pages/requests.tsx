@@ -80,3 +80,28 @@ function RequestCard({ request }: { request: ClientRequest }) {
       {request.reply ? <Output text={request.reply} /> : null}
       <SendReply request={request} />
       {!request.linked && options.length ? (
+        <div className="flex flex-col gap-4">
+          <Dropdown label="Package" value={packageKey} options={options.map((item) => ({ value: item.key, label: `${item.scope} (${item.key})` }))} onChange={setPackageKey} hint="A linked request must be closed before the package is issued." />
+          <div>
+            <Button variant="secondary" disabled={!packageKey} loading={store.pending === `link:${packageKey}`} onClick={() => void store.act("link", { requestKey: request.key, issueKey: packageKey })}>
+              Link to package
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
+// The client reads exactly what is in the box, so the engineer edits the draft before it goes.
+function SendReply({ request }: { request: ClientRequest }) {
+  const store = usePeetu();
+  const [text, setText] = useState(request.reply || "");
+  useEffect(() => {
+    if (request.reply) setText(request.reply);
+  }, [request.reply]);
+  const id = `reply-${request.key}`;
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-medium">
+        Reply to the client
