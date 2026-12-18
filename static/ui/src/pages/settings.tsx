@@ -23,3 +23,28 @@ export function SettingsPage() {
         <h2 className="text-lg font-medium">Profile</h2>
         {profile ? (
           <div className="flex items-center gap-4">
+            {profile.avatarUrl ? <img src={profile.avatarUrl} alt="" className="h-12 w-12 rounded-full" /> : null}
+            <div className="flex min-w-0 flex-col gap-1 text-sm">
+              <p className="font-medium">{profile.name}</p>
+              {profile.email ? <p className="break-all text-muted-foreground">{profile.email}</p> : null}
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Profile is available when Peetu is open in Jira.</p>
+        )}
+      </Card>
+      <Card className="flex flex-col gap-4 p-4">
+        <h2 className="text-lg font-medium">AI</h2>
+        <p className="text-sm text-muted-foreground">Atlassian AI is included and needs no key. A key for another provider is stored as an encrypted secret on this site.</p>
+        <Dropdown
+          label="Provider"
+          value={store.ai.provider}
+          options={store.ai.providers.map((provider) => ({
+            value: provider.id,
+            label: provider.hosted ? `${provider.label}, included` : provider.configured ? `${provider.label}, key saved` : provider.label,
+            icon: <ProviderIcon id={provider.id} />,
+          }))}
+          loading={store.pending === "saveProvider"}
+          disabled={!store.isAdmin}
+          hint={store.isAdmin ? undefined : "Only a Jira administrator can change the provider."}
+          onChange={(provider) => void store.saveProvider(provider)}
