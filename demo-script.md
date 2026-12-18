@@ -49,3 +49,29 @@ Chapter chip: **Answer the client**. Feature chip: **Jira Service Management**.
 > Before anyone has touched it, Peetu has linked the request to the live package, revision C, and left a draft reply as an internal note. The client sees none of it.
 
 **On screen:** switch to Peetu and open Requests. Select the new request and show the "Holds INFRA-9" badge.
+
+> Same request, inside Peetu, already holding the package it belongs to.
+
+## Doing the work
+
+Chapter chip: **Do the work**. Feature chip: **Jira, Confluence, Assets**.
+
+**On screen:** open Packages and select INFRA-9. On the Brief tab, click Prepare brief.
+
+> Peetu reads the work item, the design basis in Confluence and the client's pumps in Assets, then writes the brief: what's open, what to raise with the client, and where each figure came from.
+
+**On screen:** open the Calculation tab and run the calculation.
+
+> The calculation runs from the inputs on the work item. And look: Peetu caught it. The work item says 74 percent efficiency, but the design basis page says 70. That's exactly what the client is asking about. Peetu doesn't pick one. It flags the conflict for the engineer.
+
+**On screen:** open the Diagram tab and draft the diagram.
+
+> It drafts the system diagram from the same sources, so the brief, calculation and diagram always agree.
+
+## Teamwork Graph
+
+Chapter chip: **Who knows this**. Feature chip: **Teamwork Graph**.
+
+**On screen:** open the Evidence tab and scroll to From Teamwork Graph.
+
+> This is where Teamwork Graph comes in. Peetu asks the graph who owns the pages behind this package and what work is linked to it. It tells me Awoeze worked on the design basis, so that's who confirms the efficiency, and it shows the client's request is linked to this package.
