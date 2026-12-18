@@ -48,3 +48,33 @@ export function SettingsPage() {
           disabled={!store.isAdmin}
           hint={store.isAdmin ? undefined : "Only a Jira administrator can change the provider."}
           onChange={(provider) => void store.saveProvider(provider)}
+        />
+        {!store.isAdmin && !active?.hosted ? null : active?.hosted ? (
+          <p className="text-sm">Included. No key.</p>
+        ) : (
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void store.saveProviderKey(active?.id || "gemini", apiKey).then(() => setApiKey(""));
+            }}
+          >
+            <Field label={active?.configured ? `Replace ${active.label} key` : `${active?.label || "Provider"} key`} hint={active?.keyHint ? `Saved key ends in ${active.keyHint}.` : "Paste the full key. Peetu stores it encrypted."}>
+              <input id="provider-key" className={controlClass} type="password" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={!apiKey.trim()} loading={store.pending === "setProviderKey"}>
+                Save key
+              </Button>
+              {active?.configured ? (
+                <Button variant="secondary" loading={store.pending === "removeProviderKey"} onClick={() => void store.removeProviderKey(active.id)}>
+                  Remove key
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        )}
+      </Card>
+    </div>
+  );
+}
