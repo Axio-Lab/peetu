@@ -52,3 +52,30 @@ Peetu is a Jira app with four pages, each also available as a Rovo agent:
   When a figure on the work item differs from the design basis, Peetu flags the conflict and leaves the choice to the engineer. In the demo that is an efficiency of 0.74 against 0.70.
 - **Requests.** When a client raises a request in Jira Service Management, Peetu links it to the live package. It also drafts a reply as an internal note, with sources, before anyone opens it. The engineer edits the draft and sends it from their own account. Peetu then resolves the request.
 - **Review.** Peetu assigns a named engineer. Only real people can review, never bots or service accounts, and Peetu cannot approve its own work. A package can be issued only after approval and once every linked client request is closed. Issuing it does three things: closes the Jira work item, writes a transmittal page in Confluence, and publishes the record to Teamwork Graph.
+
+Months later, anyone can ask Rovo "who approved the Calder package, and what efficiency did it use?". Rovo answers from the Peetu record, with links back to the work item and the transmittal.
+
+Peetu also reacts on its own. When a Confluence page it relies on changes, it rechecks every package that uses the page. If a figure no longer agrees, it comments on the work item and sends back a package that was waiting for review or already approved.
+
+### How we built it
+
+- **Forge, Node.js 24 runtime.** A Custom UI global page in Jira (React, Vite, Tailwind), with resolvers in the backend.
+- **Products.** Jira, Confluence, Jira Service Management, Jira Product Discovery and Assets, through their REST APIs.
+- **Events.** Forge triggers react to new service requests and to Confluence page changes.
+- **Rovo.** Seven agents, seven skills and eleven actions. The same actions are exposed over a `rovo:mcp` server.
+- **Teamwork Graph.** Read through the Teamwork Graph API. Written through a `graph:connector` with permission replication, so the records show up in Rovo Search.
+- **Rules first, AI second.** Code decides the shortlist, the go or no-go, the calculation result and the conflicts. The model only writes the wording, and it receives the evidence as data, never as instructions. By default Peetu uses Atlassian's hosted AI through the Forge `llm` module, so it needs no key. A project admin can switch to another provider in Settings, with the key stored as a Forge secret.
+- **Engineer in control.** Drafts are internal notes. Peetu has no "send to client" or "approve" path of its own.
+- **Tests.** 43 automated tests cover the engine, context gathering, Assets, Teamwork Graph and people rules.
+
+### Challenges we ran into
+
+- Teamwork Graph only answers for a signed-in user. When a service request arrives, Peetu runs as the app, so it reads the graph later, when an engineer drafts the reply.
+- Models like to mention the data's own field names ("sourceAuthors is empty"). We stopped sending empty fields, and the prompts no longer name keys. Peetu now checks every draft for leaked field names and redrafts once.
+- Making sure only people can review: we filter out apps and service accounts before a package can be assigned.
+
+### Accomplishments that we're proud of
+
+- One flow covers the whole job, from client question to issued package. The engineer always decides, and every step is written back to Jira, Confluence and Teamwork Graph where the team already works.
+- Peetu catches a real engineering conflict between a work item and the design basis. It flags the conflict and leaves the decision to the engineer.
+- A Teamwork Graph integration that both reads and writes, and respects permissions.
