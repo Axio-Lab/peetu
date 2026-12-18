@@ -101,3 +101,29 @@ Chapter chip: **Answer the client**. Feature chip: **Jira sync**.
 > I check it, change what I want, and send. It goes out from my account as a public reply, and the request is resolved.
 
 **On screen:** switch to the Jira Service Management tab and refresh the request. Show the public reply and the Resolved status.
+
+> And in Jira: the reply is on the request, the status is Resolved, and the resolution is set. No copying and pasting, and no second system.
+
+## Review and issue
+
+Chapter chip: **Sign it off**. Feature chip: **Human approval**.
+
+**On screen:** in Packages, open INFRA-9's Review tab. Open the Engineer list to show only real people, choose Awoeze Emmanuel, and click Submit for review.
+
+> The package goes to a named engineer. Only real people can review: no bots, no service accounts. And Peetu can never approve its own work.
+
+**On screen:** open Review and the Waiting tab. Select INFRA-9, read the conflict, and click Approve.
+
+> The engineer sees the brief, calculation and diagram together, with the evidence and the efficiency conflict in plain view, and approves. That decision is written onto the Jira work item.
+
+**On screen:** open the Approved tab and click **Record the issue**.
+
+> When it's issued, Peetu creates the transmittal in Confluence and closes the work item.
+
+**On screen:** open INFRA-9 in Jira. Show Done and the transmittal comment, then click through to the Confluence transmittal page.
+
+> In Jira, INFRA-9 is Done, with the transmittal linked. In Confluence, the transmittal records who approved it and who issued it. And in Peetu's Review page, it's under Issued.
+
+## Knowledge that stays
+
+Chapter chip: **Knowledge that stays**. Feature chip: **Teamwork Graph connector**.
