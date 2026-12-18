@@ -108,3 +108,28 @@ function Connections() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  return (
+    <Card className="flex flex-col gap-4 p-4">
+      <h2 className="text-lg font-medium">Products</h2>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {!found && !error ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Spinner /> Checking each product.
+        </p>
+      ) : null}
+      {found && !store.work ? <p className="text-sm text-muted-foreground">Choose a project to connect a space, a service project, and a discovery project to it.</p> : null}
+      {found
+        ? PRODUCTS.map((product) => {
+            const state = found.find((entry) => entry.id === product.id);
+            const field = "field" in product ? product.field : undefined;
+            return (
+              <div key={product.id} className="flex flex-col gap-2 rounded-md bg-secondary p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium">{product.name}</h3>
+                  <Badge tone={state?.ok ? "success" : "warning"}>{state?.ok ? "Connected" : "Not available"}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">{product.use}</p>
+                <p className="text-sm">{state?.detail}</p>
+                {product.id === "graph" && store.isAdmin && state?.ok ? <PublishGraph onDone={setFound} /> : null}
+                {field && store.work && state?.ok ? (
