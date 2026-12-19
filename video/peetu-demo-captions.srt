@@ -305,3 +305,31 @@ In Confluence, the transmittal records who approved it,
 77
 00:03:25,160 --> 00:03:26,280
 and who issued it.
+
+78
+00:03:26,280 --> 00:03:29,440
+And on Peetu's Review page, it's under Issued.
+
+79
+00:03:29,500 --> 00:03:31,900
+Every package Peetu drafts is published into
+
+80
+00:03:31,900 --> 00:03:34,200
+Teamwork Graph through our own connector,
+
+81
+00:03:34,200 --> 00:03:37,280
+visible only to people who can see the Jira project.
+
+82
+00:03:37,280 --> 00:03:40,140
+So months later, anyone can just search.
+
+83
+00:03:40,240 --> 00:03:42,120
+Rovo answers from the Peetu record.
+
+84
+00:03:42,120 --> 00:03:44,140
+Who reviewed it, who approved it,
