@@ -109,3 +109,31 @@ already holding the package it belongs to.
 28
 00:01:10,360 --> 00:01:13,720
 Peetu reads the work item, the design basis in Confluence,
+
+29
+00:01:13,720 --> 00:01:17,260
+and the client's pumps in Assets, then writes the brief.
+
+30
+00:01:17,260 --> 00:01:19,520
+What's open, what to raise with the client,
+
+31
+00:01:19,520 --> 00:01:21,540
+and where each figure came from.
+
+32
+00:01:21,540 --> 00:01:24,140
+The calculation runs from the inputs on the work item.
+
+33
+00:01:24,140 --> 00:01:26,400
+And look, Peetu caught it!
+
+34
+00:01:26,400 --> 00:01:29,120
+The work item says 74% efficiency,
+
+35
+00:01:29,120 --> 00:01:31,480
+but the design basis page says 70.
