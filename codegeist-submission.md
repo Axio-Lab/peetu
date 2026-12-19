@@ -104,3 +104,28 @@ Peetu is a Forge app (manifest, Custom UI, functions, triggers) that runs entire
 - Teamwork Graph, read through the API and written through a `graph:connector` module.
 
 ---
+
+## Demo video
+
+YouTube link (public): **PASTE HERE**
+
+The file to upload is `peetu/video/peetu-demo.mp4`: 4 min 16 s, 1080p, with captions burned in. The captions are also in `peetu/video/peetu-demo-captions.srt` if you want YouTube subtitles. It shows every bonus area:
+
+| Time | Bonus area |
+|---|---|
+| 1:45 | Teamwork Graph read |
+| 2:00 | Rovo agents |
+| 3:29 | Teamwork Graph write and Rovo Search |
+| 3:50 | MCP |
+
+## Installation link
+
+**PASTE HERE** (from the developer console; see the checklist below)
+
+## Testing instructions for judges
+
+Peetu needs a Jira Cloud site with Confluence. Jira Service Management (which includes Assets) and Jira Product Discovery are optional; Peetu names any product it cannot read rather than failing.
+
+1. **Install** Peetu with the installation link, on Jira and Confluence.
+2. **Open it** from Jira: Apps, then Peetu. Choose a Jira project.
+3. **Settings.** Choose a Confluence space, and the service project and discovery project if you have them.
