@@ -1,0 +1,33 @@
+"""Builds the caption, chapter-chip and feature-chip overlays for the Peetu demo, timed to the voiceover.
+
+Run: python overlays.py  ->  writes overlays/*.png and overlays/filter.txt (an ffmpeg filter graph).
+"""
+import json, os, re
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1920, 1080
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "overlays")
+FONT = "/System/Library/Fonts/SFNS.ttf"
+os.makedirs(OUT, exist_ok=True)
+
+FIX = [(r"\bP2's\b", "Peetu's"), (r"\bP2\b", "Peetu"), (r"in -between", "in-between"), (r"someone's senior", "someone senior"), (r"someone's", "someone"),
+       (r"infra -9", "INFRA-9"), (r"\bconfluence\b", "Confluence"), (r"teamwork graph", "Teamwork Graph"), (r"(\d+) %", r"\1%"),
+       (r"transmittal and Confluence", "transmittal in Confluence"), (r"pumps and assets", "pumps in Assets"),
+       (r"Peetu requests", "Peetu Requests"), (r"and review for", "and Review for"),
+       (r"Screener, bid, prep, diagram, calculation, requests, and monitor", "Screener, Bid, Prep, Diagram, Calculation, Requests, and Monitor"),
+       (r"status is resolved", "status is Resolved"), (r"Screener, bid, prep, diagram,", "Screener, Bid, Prep, Diagram,"), (r"calculation, requests, and monitor", "Calculation, Requests, and Monitor"), (r"Peetu's review page", "Peetu's Review page"), (r"INFRA-9 is done", "INFRA-9 is Done"), (r"it's under issued", "it's under Issued"), (r"Revision C", "revision C")]
+
+CHAPTERS = [  # start, chapter chip, feature chip
+    (0.0, "1 · Peetu", "AI workspace for engineering consultancies"),
+    (32.8, "2 · Win the work", "Jira Product Discovery"),
+    (43.06, "3 · Answer the client", "Jira Service Management"),
+    (70.36, "4 · Do the work", "Jira, Confluence, Assets"),
+    (104.68, "5 · Who knows this", "Teamwork Graph: read"),
+    (120.1, "6 · Ask Peetu anywhere", "Rovo agents"),
+    (146.3, "7 · Reply and resolve", "Jira sync"),
+    (172.52, "8 · Sign it off", "Human approval"),
+    (209.5, "9 · Knowledge that stays", "Teamwork Graph: write"),
+    (236.84, "10 · Built on Forge", "Rovo, MCP, Forge"),
+]
+END_CARD = 248.3
