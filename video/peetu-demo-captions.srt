@@ -193,3 +193,31 @@ Calculation, Requests, and Monitor.
 49
 00:02:09,380 --> 00:02:11,540
 One for every stage of the work.
+
+50
+00:02:11,540 --> 00:02:13,960
+I'll ask Peetu Requests to answer the client.
+
+51
+00:02:13,960 --> 00:02:16,320
+It shows me the action before it runs.
+
+52
+00:02:16,320 --> 00:02:19,480
+I confirm, and it drafts the reply from the package,
+
+53
+00:02:19,480 --> 00:02:21,740
+the design basis, and Teamwork Graph.
+
+54
+00:02:21,740 --> 00:02:24,140
+It saves the draft as an internal note,
+
+55
+00:02:24,140 --> 00:02:26,299
+so the client sees nothing yet.
+
+56
+00:02:26,300 --> 00:02:28,900
+Back in Peetu, the draft is waiting for me.
