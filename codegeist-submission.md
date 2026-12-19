@@ -155,3 +155,14 @@ Peetu needs a Jira Cloud site with Confluence. Jira Service Management (which in
 10. **Teamwork Graph.** In Settings, click Publish packages now. Then search Rovo for `Peetu engineering record for <your work item key>`, or ask Rovo Chat who approved it.
 
 A project admin can switch the AI provider in Settings. It defaults to Atlassian's hosted AI and needs no key.
+
+---
+
+## What only you can do before submitting
+
+- [ ] **Upload the video** `peetu/video/peetu-demo.mp4` to YouTube. Make it **public** and paste the link above.
+- [ ] **Create the installation link.** In the Forge developer console, open Peetu, then Distribution, and select **Start sharing**. Fill in the details, take the **production** installation link, and paste it above. Test it once on a second site.
+- [ ] **Marketplace (optional, for the bonus).** List Peetu or submit it for review, and paste the listing link or review ticket.
+- [ ] **Devpost form.** Fill in each field from this file. Pick the category and the bonus prizes, add team members, and add a thumbnail and screenshots, for example stills from the video.
+- [ ] **Check eligibility.** The rules accept a project created after 27 Oct 2026, or one that existed before and was updated in Forge after that date. Confirm Peetu fits.
+- [ ] **Submit** before 22 Dec, 12:00 pm Pacific Time.
