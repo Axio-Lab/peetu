@@ -361,3 +361,23 @@ assistant your engineers already use.
 91
 00:03:56,840 --> 00:03:59,880
 Every client request answered, with its sources,
+
+92
+00:03:59,880 --> 00:04:02,560
+every package reviewed by a named engineer,
+
+93
+00:04:02,560 --> 00:04:05,020
+and everything in Jira, Confluence,
+
+94
+00:04:05,020 --> 00:04:08,260
+and Teamwork Graph, where the team already works.
+
+95
+00:04:08,300 --> 00:04:11,860
+Peetu, the AI workspace for engineering consultancies,
+
+96
+00:04:11,860 --> 00:04:13,840
+built on Forge, and running on Atlassian.
