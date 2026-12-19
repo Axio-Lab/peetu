@@ -25,3 +25,31 @@ then writes a package that someone senior has to sign.
 7
 00:00:15,380 --> 00:00:17,560
 Peetu is the AI workspace that does that
+
+8
+00:00:17,560 --> 00:00:19,820
+in-between work inside Atlassian,
+
+9
+00:00:19,820 --> 00:00:23,580
+and never sends anything an engineer has not approved.
+
+10
+00:00:23,660 --> 00:00:25,040
+Four places.
+
+11
+00:00:25,120 --> 00:00:26,980
+Pursuits for winning work.
+
+12
+00:00:26,980 --> 00:00:28,040
+Packages for doing it.
+
+13
+00:00:28,040 --> 00:00:32,720
+Requests for answering clients, and Review for signing it off.
+
+14
+00:00:32,800 --> 00:00:35,760
+Opportunities come in from Jira Product Discovery.
