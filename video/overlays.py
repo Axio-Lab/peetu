@@ -88,3 +88,29 @@ def main():
         if a >= END_CARD: continue
         img = pill(text, 40, (24, 26, 30, 236), pad=(34, 18))
         p = f"cap{i:03d}.png"; img.save(os.path.join(OUT, p))
+        items.append((p, f"(W-w)/2", f"H-h-70", a, b))
+    for i, (a, chip, feature) in enumerate(CHAPTERS):
+        b = CHAPTERS[i + 1][0] if i + 1 < len(CHAPTERS) else END_CARD
+        c = pill(chip, 30, (24, 26, 30, 236), pad=(24, 12)); p = f"chap{i:02d}.png"; c.save(os.path.join(OUT, p))
+        items.append((p, "W-w-36", "30", a, b))
+        f = pill(feature, 28, (12, 102, 228, 245), pad=(22, 11), radius=10); p = f"feat{i:02d}.png"; f.save(os.path.join(OUT, p))
+        items.append((p, "36", "30", a, b))
+    # End card: logo, name, tagline, three facts, as in the sample.
+    card = Image.new("RGBA", (W, H), (10, 11, 13, 255)); d = ImageDraw.Draw(card)
+    logo = Image.open(os.path.expanduser("~/Desktop/peetu-logo.png")).convert("RGBA").resize((150, 150))
+    card.alpha_composite(logo, ((W - 150) // 2, 330))
+    d.text((W / 2, 560), "Peetu", font=ImageFont.truetype(FONT, 76), fill="white", anchor="mm")
+    d.text((W / 2, 630), "The AI workspace for engineering consultancies.", font=ImageFont.truetype(FONT, 34), fill=(178, 184, 192), anchor="mm")
+    d.text((W / 2, 720), "Built on Forge       Teamwork Graph read + write       Rovo agents + MCP", font=ImageFont.truetype(FONT, 26), fill=(140, 148, 158), anchor="mm")
+    card.save(os.path.join(OUT, "endcard.png"))
+    items.append(("endcard.png", "0", "0", END_CARD, 9999))
+    json.dump([[p, x, y, a, b] for p, x, y, a, b in items], open(os.path.join(OUT, "items.json"), "w"))
+    json.dump(caps, open(os.path.join(OUT, "captions.json"), "w"), indent=0)
+    srt = []
+    for n, (a, b, t) in enumerate(caps, 1):
+        ts = lambda s: f"{int(s//3600):02d}:{int(s%3600//60):02d}:{int(s%60):02d},{int(s*1000%1000):03d}"
+        srt.append(f"{n}\n{ts(a)} --> {ts(b)}\n{t}\n")
+    open(os.path.join(HERE, "peetu-demo-captions.srt"), "w").write("\n".join(srt))
+    print(len(caps), "captions,", len(items), "overlays")
+
+main()
