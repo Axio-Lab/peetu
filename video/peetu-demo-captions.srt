@@ -165,3 +165,31 @@ Peetu asks the graph who owns the pages behind this package,
 42
 00:01:50,280 --> 00:01:51,740
 and what work is linked to it.
+
+43
+00:01:51,740 --> 00:01:54,140
+It tells me who owns the design basis,
+
+44
+00:01:54,140 --> 00:01:56,320
+so that's who confirms the efficiency,
+
+45
+00:01:56,320 --> 00:02:00,020
+and it shows the client's request is now linked to this package.
+
+46
+00:02:00,100 --> 00:02:03,479
+Peetu also lives in Rovo, as seven agents.
+
+47
+00:02:03,560 --> 00:02:06,700
+Screener, Bid, Prep, Diagram,
+
+48
+00:02:06,700 --> 00:02:09,380
+Calculation, Requests, and Monitor.
+
+49
+00:02:09,380 --> 00:02:11,540
+One for every stage of the work.
