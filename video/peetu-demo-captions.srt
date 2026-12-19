@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:03,380
+Engineering consultancies run on Jira and Confluence,
+
+2
+00:00:03,380 --> 00:00:05,840
+but the real work happens in between.
+
+3
+00:00:05,840 --> 00:00:07,520
+A client asks a question,
+
+4
+00:00:07,520 --> 00:00:10,720
+an engineer digs through design pages, asset registers,
+
+5
+00:00:10,720 --> 00:00:11,660
+and old tickets,
+
+6
+00:00:11,660 --> 00:00:15,100
+then writes a package that someone senior has to sign.
+
+7
+00:00:15,380 --> 00:00:17,560
+Peetu is the AI workspace that does that
