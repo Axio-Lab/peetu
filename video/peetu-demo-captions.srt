@@ -221,3 +221,31 @@ so the client sees nothing yet.
 56
 00:02:26,300 --> 00:02:28,900
 Back in Peetu, the draft is waiting for me.
+
+57
+00:02:28,900 --> 00:02:32,860
+Every claim has its source, the 70% from the design basis,
+
+58
+00:02:32,860 --> 00:02:36,540
+the 74% on the work item, and the engineer to confirm with.
+
+59
+00:02:36,540 --> 00:02:39,300
+I check it, change what I want, and send.
+
+60
+00:02:39,300 --> 00:02:41,820
+It goes out from my account as a public reply,
+
+61
+00:02:41,820 --> 00:02:43,540
+and the request is resolved.
+
+62
+00:02:43,540 --> 00:02:46,160
+And in Jira, the reply is on the request,
+
+63
+00:02:46,160 --> 00:02:48,940
+the status is Resolved, and the resolution is set.
