@@ -53,3 +53,31 @@ Requests for answering clients, and Review for signing it off.
 14
 00:00:32,800 --> 00:00:35,760
 Opportunities come in from Jira Product Discovery.
+
+15
+00:00:35,820 --> 00:00:39,280
+Peetu screens each one against our capability and capacity,
+
+16
+00:00:39,280 --> 00:00:43,060
+and says whether to bid and why, with the sources it used.
+
+17
+00:00:43,060 --> 00:00:46,240
+A client question has just arrived through our service desk.
+
+18
+00:00:46,240 --> 00:00:47,860
+Pennine Rail wants to know which pump
+
+19
+00:00:47,860 --> 00:00:50,280
+efficiency our Calder calculation uses,
+
+20
+00:00:50,280 --> 00:00:52,020
+and what motor it gives.
+
+21
+00:00:52,020 --> 00:00:53,840
+Before anyone has touched it,
