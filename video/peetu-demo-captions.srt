@@ -249,3 +249,31 @@ And in Jira, the reply is on the request,
 63
 00:02:46,160 --> 00:02:48,940
 the status is Resolved, and the resolution is set.
+
+64
+00:02:48,940 --> 00:02:52,520
+No copying and pasting, and no second system.
+
+65
+00:02:52,520 --> 00:02:54,800
+The package goes to a named engineer.
+
+66
+00:02:54,800 --> 00:02:56,700
+Only real people can review.
+
+67
+00:02:56,700 --> 00:02:58,900
+No bots, no service accounts.
+
+68
+00:02:58,900 --> 00:03:01,460
+And Peetu can never approve its own work.
+
+69
+00:03:01,460 --> 00:03:05,220
+The engineer sees the brief, calculation, and diagram together,
+
+70
+00:03:05,220 --> 00:03:07,000
+with the evidence and the efficiency
