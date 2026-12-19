@@ -277,3 +277,31 @@ The engineer sees the brief, calculation, and diagram together,
 70
 00:03:05,220 --> 00:03:07,000
 with the evidence and the efficiency
+
+71
+00:03:07,000 --> 00:03:09,900
+conflict in plain view, and approves.
+
+72
+00:03:09,900 --> 00:03:12,780
+That decision is written onto the Jira work item.
+
+73
+00:03:12,780 --> 00:03:16,140
+When it's issued, Peetu creates the transmittal in Confluence,
+
+74
+00:03:16,140 --> 00:03:17,360
+and closes the work item.
+
+75
+00:03:17,360 --> 00:03:22,020
+In Jira, INFRA-9 is Done, with the transmittal linked.
+
+76
+00:03:22,020 --> 00:03:25,160
+In Confluence, the transmittal records who approved it,
+
+77
+00:03:25,160 --> 00:03:26,280
+and who issued it.
