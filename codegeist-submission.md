@@ -129,3 +129,29 @@ Peetu needs a Jira Cloud site with Confluence. Jira Service Management (which in
 1. **Install** Peetu with the installation link, on Jira and Confluence.
 2. **Open it** from Jira: Apps, then Peetu. Choose a Jira project.
 3. **Settings.** Choose a Confluence space, and the service project and discovery project if you have them.
+4. **Add a design basis page** in that Confluence space, titled `Calder cutting drainage design basis`, with one fact per line:
+   ```
+   Client: Pennine Rail Partnership
+   Flow: 0.12
+   Head: 22
+   Efficiency: 0.70
+   ```
+5. **Add a package.** Create a Jira work item labelled `peetu` and `kind-package`, with this description (one fact per line):
+   ```
+   Client: Pennine Rail Partnership
+   Scope: Calder cutting drainage pumping, revision C
+   Method: pump-power
+   Diagram: process
+   Components: Track drainage sump | Duty pump | Standby pump | Rising main | Outfall chamber
+   Flow: 0.12
+   Head: 22
+   Efficiency: 0.74
+   Page: Calder cutting drainage design basis
+   ```
+6. **Packages.** Select the work item, then run Prepare brief, Run calculation and Draft diagram, and open Evidence. The calculation gives 35 kW and flags 0.74 on the work item against 0.70 on the page.
+7. **Requests** (needs Jira Service Management). In the service project, raise a request whose summary names `Pennine Rail Partnership`. Within about 30 seconds Peetu links it to the package and adds an internal draft note. In Peetu, open Requests, click Draft reply, edit the text, then click Send to client and resolve.
+8. **Review.** On the package's Review tab, assign yourself as the engineer and submit. Approve it on the Review page, then record the issue. The work item moves to Done, and a transmittal page appears in Confluence.
+9. **Rovo.** Open Ask Rovo, choose an agent such as Peetu Requests or Peetu Calculation, and ask it to draft or run something. Peetu asks you to confirm before it acts.
+10. **Teamwork Graph.** In Settings, click Publish packages now. Then search Rovo for `Peetu engineering record for <your work item key>`, or ask Rovo Chat who approved it.
+
+A project admin can switch the AI provider in Settings. It defaults to Atlassian's hosted AI and needs no key.
