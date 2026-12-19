@@ -333,3 +333,31 @@ Rovo answers from the Peetu record.
 84
 00:03:42,120 --> 00:03:44,140
 Who reviewed it, who approved it,
+
+85
+00:03:44,140 --> 00:03:46,740
+when it was issued, and the flow, head,
+
+86
+00:03:46,740 --> 00:03:47,660
+and efficiency,
+
+87
+00:03:47,660 --> 00:03:50,540
+with links back to the work item and the transmittal.
+
+88
+00:03:50,540 --> 00:03:52,300
+And through our MCP server,
+
+89
+00:03:52,300 --> 00:03:54,360
+the same tools work from any AI
+
+90
+00:03:54,360 --> 00:03:56,840
+assistant your engineers already use.
+
+91
+00:03:56,840 --> 00:03:59,880
+Every client request answered, with its sources,
