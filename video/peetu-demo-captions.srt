@@ -81,3 +81,31 @@ and what motor it gives.
 21
 00:00:52,020 --> 00:00:53,840
 Before anyone has touched it,
+
+22
+00:00:53,840 --> 00:00:56,180
+Peetu has linked the request to the live package,
+
+23
+00:00:56,180 --> 00:01:00,180
+revision C, and left a draft reply as an internal note.
+
+24
+00:01:00,180 --> 00:01:02,160
+The client sees none of it.
+
+25
+00:01:02,160 --> 00:01:05,559
+Here it is in Jira Service Management, waiting for support.
+
+26
+00:01:05,660 --> 00:01:07,860
+Same request, inside Peetu,
+
+27
+00:01:07,860 --> 00:01:10,360
+already holding the package it belongs to.
+
+28
+00:01:10,360 --> 00:01:13,720
+Peetu reads the work item, the design basis in Confluence,
