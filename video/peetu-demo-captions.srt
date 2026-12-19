@@ -1,0 +1,383 @@
+1
+00:00:00,000 --> 00:00:03,380
+Engineering consultancies run on Jira and Confluence,
+
+2
+00:00:03,380 --> 00:00:05,840
+but the real work happens in between.
+
+3
+00:00:05,840 --> 00:00:07,520
+A client asks a question,
+
+4
+00:00:07,520 --> 00:00:10,720
+an engineer digs through design pages, asset registers,
+
+5
+00:00:10,720 --> 00:00:11,660
+and old tickets,
+
+6
+00:00:11,660 --> 00:00:15,100
+then writes a package that someone senior has to sign.
+
+7
+00:00:15,380 --> 00:00:17,560
+Peetu is the AI workspace that does that
+
+8
+00:00:17,560 --> 00:00:19,820
+in-between work inside Atlassian,
+
+9
+00:00:19,820 --> 00:00:23,580
+and never sends anything an engineer has not approved.
+
+10
+00:00:23,660 --> 00:00:25,040
+Four places.
+
+11
+00:00:25,120 --> 00:00:26,980
+Pursuits for winning work.
+
+12
+00:00:26,980 --> 00:00:28,040
+Packages for doing it.
+
+13
+00:00:28,040 --> 00:00:32,720
+Requests for answering clients, and Review for signing it off.
+
+14
+00:00:32,800 --> 00:00:35,760
+Opportunities come in from Jira Product Discovery.
+
+15
+00:00:35,820 --> 00:00:39,280
+Peetu screens each one against our capability and capacity,
+
+16
+00:00:39,280 --> 00:00:43,060
+and says whether to bid and why, with the sources it used.
+
+17
+00:00:43,060 --> 00:00:46,240
+A client question has just arrived through our service desk.
+
+18
+00:00:46,240 --> 00:00:47,860
+Pennine Rail wants to know which pump
+
+19
+00:00:47,860 --> 00:00:50,280
+efficiency our Calder calculation uses,
+
+20
+00:00:50,280 --> 00:00:52,020
+and what motor it gives.
+
+21
+00:00:52,020 --> 00:00:53,840
+Before anyone has touched it,
+
+22
+00:00:53,840 --> 00:00:56,180
+Peetu has linked the request to the live package,
+
+23
+00:00:56,180 --> 00:01:00,180
+revision C, and left a draft reply as an internal note.
+
+24
+00:01:00,180 --> 00:01:02,160
+The client sees none of it.
+
+25
+00:01:02,160 --> 00:01:05,559
+Here it is in Jira Service Management, waiting for support.
+
+26
+00:01:05,660 --> 00:01:07,860
+Same request, inside Peetu,
+
+27
+00:01:07,860 --> 00:01:10,360
+already holding the package it belongs to.
+
+28
+00:01:10,360 --> 00:01:13,720
+Peetu reads the work item, the design basis in Confluence,
+
+29
+00:01:13,720 --> 00:01:17,260
+and the client's pumps in Assets, then writes the brief.
+
+30
+00:01:17,260 --> 00:01:19,520
+What's open, what to raise with the client,
+
+31
+00:01:19,520 --> 00:01:21,540
+and where each figure came from.
+
+32
+00:01:21,540 --> 00:01:24,140
+The calculation runs from the inputs on the work item.
+
+33
+00:01:24,140 --> 00:01:26,400
+And look, Peetu caught it!
+
+34
+00:01:26,400 --> 00:01:29,120
+The work item says 74% efficiency,
+
+35
+00:01:29,120 --> 00:01:31,480
+but the design basis page says 70.
+
+36
+00:01:31,480 --> 00:01:34,180
+That's exactly what the client is asking about.
+
+37
+00:01:34,180 --> 00:01:37,800
+Peetu doesn't pick one, it flags the conflict for the engineer.
+
+38
+00:01:37,800 --> 00:01:40,680
+It drafts the system diagram from the same sources,
+
+39
+00:01:40,680 --> 00:01:44,680
+so the brief, calculation, and diagram always agree.
+
+40
+00:01:44,680 --> 00:01:47,000
+This is where Teamwork Graph comes in.
+
+41
+00:01:47,000 --> 00:01:50,280
+Peetu asks the graph who owns the pages behind this package,
+
+42
+00:01:50,280 --> 00:01:51,740
+and what work is linked to it.
+
+43
+00:01:51,740 --> 00:01:54,140
+It tells me who owns the design basis,
+
+44
+00:01:54,140 --> 00:01:56,320
+so that's who confirms the efficiency,
+
+45
+00:01:56,320 --> 00:02:00,020
+and it shows the client's request is now linked to this package.
+
+46
+00:02:00,100 --> 00:02:03,479
+Peetu also lives in Rovo, as seven agents.
+
+47
+00:02:03,560 --> 00:02:06,700
+Screener, Bid, Prep, Diagram,
+
+48
+00:02:06,700 --> 00:02:09,380
+Calculation, Requests, and Monitor.
+
+49
+00:02:09,380 --> 00:02:11,540
+One for every stage of the work.
+
+50
+00:02:11,540 --> 00:02:13,960
+I'll ask Peetu Requests to answer the client.
+
+51
+00:02:13,960 --> 00:02:16,320
+It shows me the action before it runs.
+
+52
+00:02:16,320 --> 00:02:19,480
+I confirm, and it drafts the reply from the package,
+
+53
+00:02:19,480 --> 00:02:21,740
+the design basis, and Teamwork Graph.
+
+54
+00:02:21,740 --> 00:02:24,140
+It saves the draft as an internal note,
+
+55
+00:02:24,140 --> 00:02:26,299
+so the client sees nothing yet.
+
+56
+00:02:26,300 --> 00:02:28,900
+Back in Peetu, the draft is waiting for me.
+
+57
+00:02:28,900 --> 00:02:32,860
+Every claim has its source, the 70% from the design basis,
+
+58
+00:02:32,860 --> 00:02:36,540
+the 74% on the work item, and the engineer to confirm with.
+
+59
+00:02:36,540 --> 00:02:39,300
+I check it, change what I want, and send.
+
+60
+00:02:39,300 --> 00:02:41,820
+It goes out from my account as a public reply,
+
+61
+00:02:41,820 --> 00:02:43,540
+and the request is resolved.
+
+62
+00:02:43,540 --> 00:02:46,160
+And in Jira, the reply is on the request,
+
+63
+00:02:46,160 --> 00:02:48,940
+the status is Resolved, and the resolution is set.
+
+64
+00:02:48,940 --> 00:02:52,520
+No copying and pasting, and no second system.
+
+65
+00:02:52,520 --> 00:02:54,800
+The package goes to a named engineer.
+
+66
+00:02:54,800 --> 00:02:56,700
+Only real people can review.
+
+67
+00:02:56,700 --> 00:02:58,900
+No bots, no service accounts.
+
+68
+00:02:58,900 --> 00:03:01,460
+And Peetu can never approve its own work.
+
+69
+00:03:01,460 --> 00:03:05,220
+The engineer sees the brief, calculation, and diagram together,
+
+70
+00:03:05,220 --> 00:03:07,000
+with the evidence and the efficiency
+
+71
+00:03:07,000 --> 00:03:09,900
+conflict in plain view, and approves.
+
+72
+00:03:09,900 --> 00:03:12,780
+That decision is written onto the Jira work item.
+
+73
+00:03:12,780 --> 00:03:16,140
+When it's issued, Peetu creates the transmittal in Confluence,
+
+74
+00:03:16,140 --> 00:03:17,360
+and closes the work item.
+
+75
+00:03:17,360 --> 00:03:22,020
+In Jira, INFRA-9 is Done, with the transmittal linked.
+
+76
+00:03:22,020 --> 00:03:25,160
+In Confluence, the transmittal records who approved it,
+
+77
+00:03:25,160 --> 00:03:26,280
+and who issued it.
+
+78
+00:03:26,280 --> 00:03:29,440
+And on Peetu's Review page, it's under Issued.
+
+79
+00:03:29,500 --> 00:03:31,900
+Every package Peetu drafts is published into
+
+80
+00:03:31,900 --> 00:03:34,200
+Teamwork Graph through our own connector,
+
+81
+00:03:34,200 --> 00:03:37,280
+visible only to people who can see the Jira project.
+
+82
+00:03:37,280 --> 00:03:40,140
+So months later, anyone can just search.
+
+83
+00:03:40,240 --> 00:03:42,120
+Rovo answers from the Peetu record.
+
+84
+00:03:42,120 --> 00:03:44,140
+Who reviewed it, who approved it,
+
+85
+00:03:44,140 --> 00:03:46,740
+when it was issued, and the flow, head,
+
+86
+00:03:46,740 --> 00:03:47,660
+and efficiency,
+
+87
+00:03:47,660 --> 00:03:50,540
+with links back to the work item and the transmittal.
+
+88
+00:03:50,540 --> 00:03:52,300
+And through our MCP server,
+
+89
+00:03:52,300 --> 00:03:54,360
+the same tools work from any AI
+
+90
+00:03:54,360 --> 00:03:56,840
+assistant your engineers already use.
+
+91
+00:03:56,840 --> 00:03:59,880
+Every client request answered, with its sources,
+
+92
+00:03:59,880 --> 00:04:02,560
+every package reviewed by a named engineer,
+
+93
+00:04:02,560 --> 00:04:05,020
+and everything in Jira, Confluence,
+
+94
+00:04:05,020 --> 00:04:08,260
+and Teamwork Graph, where the team already works.
+
+95
+00:04:08,300 --> 00:04:11,860
+Peetu, the AI workspace for engineering consultancies,
+
+96
+00:04:11,860 --> 00:04:13,840
+built on Forge, and running on Atlassian.
