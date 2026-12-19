@@ -137,3 +137,31 @@ The work item says 74% efficiency,
 35
 00:01:29,120 --> 00:01:31,480
 but the design basis page says 70.
+
+36
+00:01:31,480 --> 00:01:34,180
+That's exactly what the client is asking about.
+
+37
+00:01:34,180 --> 00:01:37,800
+Peetu doesn't pick one, it flags the conflict for the engineer.
+
+38
+00:01:37,800 --> 00:01:40,680
+It drafts the system diagram from the same sources,
+
+39
+00:01:40,680 --> 00:01:44,680
+so the brief, calculation, and diagram always agree.
+
+40
+00:01:44,680 --> 00:01:47,000
+This is where Teamwork Graph comes in.
+
+41
+00:01:47,000 --> 00:01:50,280
+Peetu asks the graph who owns the pages behind this package,
+
+42
+00:01:50,280 --> 00:01:51,740
+and what work is linked to it.
