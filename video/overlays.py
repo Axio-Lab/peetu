@@ -31,3 +31,35 @@ CHAPTERS = [  # start, chapter chip, feature chip
     (236.84, "10 · Built on Forge", "Rovo, MCP, Forge"),
 ]
 END_CARD = 248.3
+
+
+def chunks(words, limit=64):
+    """One caption per sentence; a long sentence splits at the comma nearest its middle, else the middle word."""
+    sentences, cur = [], []
+    for w in words:
+        cur.append(w)
+        if w[2].strip()[-1:] in ".!?": sentences.append(cur); cur = []
+    if cur: sentences.append(cur)
+    text = lambda ws: " ".join(x[2].strip() for x in ws)
+    def split(ws):
+        if len(text(ws)) <= limit or len(ws) < 6: return [ws]
+        half = len(text(ws)) / 2
+        cuts = [i for i in range(2, len(ws) - 2) if ws[i - 1][2].strip().endswith(",")] or list(range(3, len(ws) - 2))
+        i = min(cuts, key=lambda i: abs(len(text(ws[:i])) - half))
+        return split(ws[:i]) + split(ws[i:])
+    out = [[p[0][0], p[-1][1], text(p)] for ws in sentences for p in split(ws)]
+    for c in out:
+        for a, b in FIX:
+            c[2] = re.sub(a, b, c[2])
+    for i in range(len(out) - 1):  # hold each caption until the next one starts
+        out[i][1] = max(out[i][1], min(out[i + 1][0], out[i][1] + 0.6))
+    return out
+
+
+def wrap(draw, text, font, width):
+    lines, line = [], ""
+    for word in text.split():
+        trial = (line + " " + word).strip()
+        if draw.textlength(trial, font=font) <= width: line = trial
+        else: lines.append(line); line = word
+    return lines + [line]
