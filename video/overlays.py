@@ -63,3 +63,28 @@ def wrap(draw, text, font, width):
         if draw.textlength(trial, font=font) <= width: line = trial
         else: lines.append(line); line = word
     return lines + [line]
+
+
+def pill(text, size, fill, color="white", pad=(26, 14), radius=None):
+    font = ImageFont.truetype(FONT, size)
+    probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    lines = wrap(probe, text, font, 1100)
+    lh = int(size * 1.3)
+    tw = max(probe.textlength(l, font=font) for l in lines)
+    w, h = int(tw + pad[0] * 2), lh * len(lines) + pad[1] * 2
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=radius or min(h // 2, 18), fill=fill)
+    for i, l in enumerate(lines):
+        d.text((w / 2, pad[1] + i * lh + lh / 2), l, font=font, fill=color, anchor="mm")
+    return img
+
+
+def main():
+    words = json.load(open(os.path.join(HERE, "words.json")))
+    caps = chunks(words)
+    items = []  # (png, x, y, start, end)
+    for i, (a, b, text) in enumerate(caps):
+        if a >= END_CARD: continue
+        img = pill(text, 40, (24, 26, 30, 236), pad=(34, 18))
+        p = f"cap{i:03d}.png"; img.save(os.path.join(OUT, p))
